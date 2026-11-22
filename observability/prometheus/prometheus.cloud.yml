@@ -1,0 +1,29 @@
+# Alvos da execução na Azure (infra/README.md). Prometheus roda no front (10.42.0.4);
+# cAdvisor em cada alvo (observability/compose.target.yaml) e RabbitMQ no alvo async.
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+scrape_configs:
+  - job_name: rabbitmq
+    metrics_path: /metrics/per-object
+    static_configs: [{targets: ["10.42.0.6:15692"], labels: {vm: vbt-async}}]
+  - job_name: cadvisor
+    static_configs:
+      - {targets: ["10.42.0.5:8088"], labels: {vm: vbt-sync}}
+      - {targets: ["10.42.0.6:8088"], labels: {vm: vbt-async}}
+    metric_relabel_configs:
+      - source_labels: [container_label_com_docker_compose_project]
+        regex: tcc-viral-.*
+        action: keep
+  # Máquina inteira de cada VM (id="/"), inclusive o front, que gera a carga: saturação do
+  # gerador contaminaria as duas arquiteturas.
+  - job_name: host
+    static_configs:
+      - {targets: ["127.0.0.1:8088"], labels: {vm: vbt-front}}
+      - {targets: ["10.42.0.5:8088"], labels: {vm: vbt-sync}}
+      - {targets: ["10.42.0.6:8088"], labels: {vm: vbt-async}}
+    metric_relabel_configs:
+      - source_labels: [id]
+        regex: /
+        action: keep
+# k6 envia via remote write (k6 run -o experimental-prometheus-rw), sem scrape.

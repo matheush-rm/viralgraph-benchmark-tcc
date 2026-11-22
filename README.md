@@ -112,6 +112,8 @@ DOCUMENT_NAME=tcc ./scripts/render-latex.sh
 
 A composição assíncrona está em [`backends/hyperf-async/`](backends/hyperf-async/README.md), com instruções de execução, limites de recursos, testes e recuperação. O cenário de viralização (dataset Zipf pré-semeado, snapshot de volumes, k6 `smoke`/`tcc` e observabilidade) está em [`code/docs/viralizacao.md`](code/docs/viralizacao.md).
 
+A reprodução em VMs dedicadas na Azure (experimento extra, uma VM por arquitetura, painel publicado via Cloudflare) está em [`infra/README.md`](infra/README.md).
+
 ## Referências
 
 As fontes consultadas e utilizadas no trabalho devem ser registradas em [`citations.md`](citations.md), com os dados bibliográficos disponíveis e a indicação de como cada fonte fundamenta o texto.

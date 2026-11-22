@@ -1,0 +1,17 @@
+[Unit]
+Description=Painel de experimentos (viralgraph-benchmark-tcc)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=azureuser
+WorkingDirectory=/opt/vbt
+EnvironmentFile=/opt/vbt/infra/azure/front.env
+Environment=HOST=127.0.0.1 PORT=8765
+ExecStart=/usr/bin/node dashboard/server.mjs
+Restart=on-failure
+# Abort do /lab mata o grupo de processos do run, não o servidor.
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

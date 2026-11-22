@@ -1,0 +1,9 @@
+[Unit]
+Description=Desalocação diária das VMs pagas (06:00 UTC = 03:00 em Brasília)
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

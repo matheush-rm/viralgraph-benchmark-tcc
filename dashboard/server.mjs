@@ -306,7 +306,8 @@ function validate(b) {
   // organic/viral_peak: pico fixo e restore sempre encadeado pelo target dedicado.
   if (FIXED_PROFILE.includes(scenario)) return { kind, arch, mode, scenario, vus: null, restore: true };
   const vus = b.vus == null ? 600 : Number(b.vus);
-  if (!Number.isInteger(vus) || vus < 1 || vus > 5000) return 'vus deve ser inteiro entre 1 e 5000';
+  // Teto = maior degrau do estudo (600): o painel é público e o gerador (vbt-front) tem 1 GiB.
+  if (!Number.isInteger(vus) || vus < 1 || vus > 600) return 'vus deve ser inteiro entre 1 e 600';
   return { kind, arch, mode, scenario, vus, restore: Boolean(b.restore) };
 }
 

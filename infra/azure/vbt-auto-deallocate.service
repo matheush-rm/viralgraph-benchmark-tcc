@@ -1,0 +1,6 @@
+[Unit]
+Description=Desaloca VMs pagas do benchmark (rede de segurança de custo)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/vbt/infra/azure/auto-deallocate.sh

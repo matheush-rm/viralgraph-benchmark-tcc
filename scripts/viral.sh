@@ -19,6 +19,11 @@
 # contagens.json: aceitos (respostas do k6) x persistidos ao fim da carga x persistidos após drenagem.
 #
 # Opera somente nos projetos Compose tcc-viral-sync e tcc-viral-async.
+#
+# Execução remota (ver infra/README.md): SYNC_HOST/ASYNC_HOST apontam a carga e as sondas para o IP
+# de cada alvo (padrão 127.0.0.1) e também definem o endereço em que as portas publicadas escutam;
+# SYNC_DOCKER_HOST/ASYNC_DOCKER_HOST (ex.: ssh://azureuser@10.20.0.5) mandam os comandos docker
+# ao daemon do alvo. Repo e dataset devem estar no mesmo caminho absoluto nos dois lados.
 set -euo pipefail
 export LC_NUMERIC=C
 
@@ -27,6 +32,8 @@ DATASET="${DATASET:-$ROOT/code/dataset/out}"
 SNAPSHOTS="${SNAPSHOTS:-$DATASET/snapshots}"
 SYNC_PORT="${SYNC_PORT:-19998}"
 ASYNC_PORT="${ASYNC_PORT:-19999}"
+SYNC_HOST="${SYNC_HOST:-127.0.0.1}"
+ASYNC_HOST="${ASYNC_HOST:-127.0.0.1}"
 ALPINE="alpine:3.20"
 
 log() { printf '[viral] %s\n' "$*" >&2; }
@@ -36,10 +43,10 @@ compose() {
   local arch="$1"; shift
   case "$arch" in
     sync)
-      CORPUS_DIR="$DATASET" BENCHMARK_PORT="$SYNC_PORT" docker compose -p tcc-viral-sync \
+      CORPUS_DIR="$DATASET" BENCHMARK_PORT="$SYNC_PORT" BIND_ADDR="$SYNC_HOST" docker compose -p tcc-viral-sync \
         -f "$ROOT/backends/laravel-sync/compose.benchmark.yaml" "$@" ;;
     async)
-      CORPUS_DIR="$DATASET" BENCHMARK_PORT="$ASYNC_PORT" docker compose -p tcc-viral-async \
+      CORPUS_DIR="$DATASET" BENCHMARK_PORT="$ASYNC_PORT" BIND_ADDR="$ASYNC_HOST" docker compose -p tcc-viral-async \
         -f "$ROOT/backends/hyperf-async/compose.yaml" \
         -f "$ROOT/backends/hyperf-async/compose.benchmark.yaml" "$@" ;;
     *) die "arquitetura inválida: $arch (sync|async)" ;;
@@ -69,7 +76,8 @@ cmd_snapshot() {
     # Construção do snapshot fora do orçamento medido.
     MYSQL_CPUS="${SNAPSHOT_CPUS:-2}" compose sync up -d --wait mysql
     log "sync: migrations"
-    compose sync run --rm --no-deps -T api1 php artisan migrate --force --no-interaction
+    # --entrypoint: o entrypoint de benchmark ignora argumentos e sobe o php-fpm.
+    compose sync run --rm --no-deps -T --entrypoint php api1 artisan migrate --force --no-interaction
     log "sync: aplicando mysql/seed.sql.gz"
     gunzip -c "$DATASET/mysql/seed.sql.gz" | compose sync exec -T mysql \
       mysql -ubenchmark -pbenchmark-local laravel_sync_benchmark
@@ -105,14 +113,17 @@ cmd_snapshot() {
   docker run --rm -v "$volume:/data:ro" -v "$SNAPSHOTS:/snap" "$ALPINE" \
     tar -C /data -cf "/snap/$arch-$store.tar" .
   compose "$arch" down >/dev/null
-  log "$arch: snapshot em $SNAPSHOTS/$arch-$store.tar ($(du -h "$SNAPSHOTS/$arch-$store.tar" | cut -f1))"
+  log "$arch: snapshot em $SNAPSHOTS/$arch-$store.tar ($(docker run --rm -v "$SNAPSHOTS:/snap:ro" "$ALPINE" \
+    du -h "/snap/$arch-$store.tar" | cut -f1))"
 }
 
 cmd_restore() {
   local arch="$1" store volume tarball t0 t1
   store="$(store_of "$arch")"; volume="$(volume_of "$arch")"
   tarball="$SNAPSHOTS/$arch-$store.tar"
-  [ -f "$tarball" ] || die "snapshot ausente: $tarball; rode: scripts/viral.sh snapshot $arch"
+  # Checado pelo daemon (local ou remoto), onde o tar de fato está.
+  docker run --rm -v "$SNAPSHOTS:/snap:ro" "$ALPINE" test -f "/snap/$arch-$store.tar" \
+    || die "snapshot ausente: $tarball; rode: scripts/viral.sh snapshot $arch"
   t0=$(date +%s.%N)
   compose "$arch" down -v --remove-orphans >/dev/null 2>&1 || true
   # Rótulos do Compose: o volume restaurado é reconhecido como do projeto (sem aviso de "external").
@@ -127,12 +138,24 @@ cmd_restore() {
 
 cmd_down() { compose "$1" down -v --remove-orphans; }
 
+# PROMETHEUS_CONFIG troca os alvos de scrape; OBS_SERVICES limita os serviços (ex.: sem Jaeger).
 cmd_obs() {
+  # shellcheck disable=SC2046,SC2086
   docker compose -p tcc-observability -f "$ROOT/observability/compose.yaml" "${1:-up}" \
-    $([ "${1:-up}" = up ] && echo "-d --wait")
+    $([ "${1:-up}" = up ] && echo "-d --wait") ${OBS_SERVICES:-}
 }
 
 port_of() { [ "$1" = sync ] && echo "$SYNC_PORT" || echo "$ASYNC_PORT"; }
+host_of() { [ "$1" = sync ] && echo "$SYNC_HOST" || echo "$ASYNC_HOST"; }
+url_of()  { echo "http://$(host_of "$1"):$(port_of "$1")"; }
+rabbitmq_metrics_url() { echo "http://$ASYNC_HOST:${RABBITMQ_METRICS_PORT:-15692}/metrics/per-object"; }
+
+# Daemon docker do alvo (vazio = local).
+use_docker_host() {
+  local dh
+  [ "$1" = sync ] && dh="${SYNC_DOCKER_HOST:-}" || dh="${ASYNC_DOCKER_HOST:-}"
+  [ -z "$dh" ] || export DOCKER_HOST="$dh"
+}
 
 # Mesmo procedimento nas duas arquiteturas: uma passada de GETs (árvores virais + feeds).
 # Sem remote write: não entra nas séries do Prometheus/Grafana da carga medida.
@@ -142,7 +165,7 @@ cmd_warmup() {
   out="$ROOT/code/k6/results/viral-$arch-warmup-$(date -u +%Y%m%dT%H%M%SZ)"
   mkdir -p "$out"
   log "k6 $arch MODE=warmup -> $out"
-  MODE=warmup ARCH="$arch" BASE_URL="http://127.0.0.1:$(port_of "$arch")" \
+  MODE=warmup ARCH="$arch" BASE_URL="$(url_of "$arch")" \
     DATASET="$DATASET/k6/dataset.json" \
     k6 run --tag "arch=$arch" --tag "mode=warmup" \
       --summary-export "$out/summary.json" "$ROOT/code/k6/viral.js" 2>&1 | tee "$out/output.log"
@@ -171,7 +194,7 @@ db_counts() {
 # Mensagens nas filas do RabbitMQ (prontas + sem ack); -1 se o endpoint não responder.
 queue_depth() {
   local body
-  body="$(curl -fsS --max-time 5 "http://127.0.0.1:${RABBITMQ_METRICS_PORT:-15692}/metrics/per-object" 2>/dev/null)" \
+  body="$(curl -fsS --max-time 5 "$(rabbitmq_metrics_url)" 2>/dev/null)" \
     || { echo -1; return; }
   awk '/^rabbitmq_queue_messages\{/ { s += $NF } END { print s + 0 }' <<<"$body"
 }
@@ -249,7 +272,7 @@ cmd_load() {
   [ "${WARMUP:-1}" = 0 ] || cmd_warmup "$arch"
   port="$(port_of "$arch")"
   metrics_url=""
-  [ "$arch" = async ] && metrics_url="http://127.0.0.1:${RABBITMQ_METRICS_PORT:-15692}/metrics/per-object"
+  [ "$arch" = async ] && metrics_url="$(rabbitmq_metrics_url)"
   [ "${MODE:-smoke}" = tcc ] && level="-vus${VUS_MAX:-600}"
   out="$ROOT/code/k6/results/viral-$arch-${MODE:-smoke}-$scenario$level-$(date -u +%Y%m%dT%H%M%SZ)"
   mkdir -p "$out"
@@ -264,7 +287,7 @@ cmd_load() {
   log "contagens iniciais: $start"
   # Thresholds reprovados (ex.: falhas >= 20% no smoke) não podem pular as contagens: guarda o código do k6.
   local rc=0
-  MODE="${MODE:-smoke}" SCENARIO="$scenario" ARCH="$arch" BASE_URL="http://127.0.0.1:$port" \
+  MODE="${MODE:-smoke}" SCENARIO="$scenario" ARCH="$arch" BASE_URL="$(url_of "$arch")" \
     DATASET="$DATASET/k6/dataset.json" RABBITMQ_METRICS_URL="$metrics_url" VUS_MAX="${VUS_MAX:-600}" \
     k6 run "${outputs[@]}" --tag "arch=$arch" --tag "mode=${MODE:-smoke}" --tag "experiment=$scenario" \
       --tag "vus_max=${VUS_MAX:-600}" \
@@ -292,16 +315,18 @@ cmd_baseline() {
     export K6_PROMETHEUS_RW_SERVER_URL="http://127.0.0.1:9090/api/v1/write"
     export K6_PROMETHEUS_RW_TREND_STATS="p(50),p(95),p(99),avg,max"
   fi
-  curl -fsS "http://127.0.0.1:$port/metricas" > "$out/metricas-antes.json" || true
+  curl -fsS "$(url_of "$arch")/metricas" > "$out/metricas-antes.json" || true
   log "k6 $arch MODE=${MODE:-smoke} baseline_user_lookup -> $out"
-  MODE="${MODE:-smoke}" BASE_URL="http://127.0.0.1:$port" \
+  MODE="${MODE:-smoke}" BASE_URL="$(url_of "$arch")" \
     DATASET="$DATASET/k6/dataset.json" \
     k6 run "${outputs[@]}" --tag "arch=$arch" --tag "mode=${MODE:-smoke}" --tag "experiment=user_lookup" \
       --summary-export "$out/summary.json" "$ROOT/code/k6/baseline_user_lookup.js" 2>&1 | tee "$out/output.log" || rc=$?
-  curl -fsS "http://127.0.0.1:$port/metricas" > "$out/metricas.json" || true
+  curl -fsS "$(url_of "$arch")/metricas" > "$out/metricas.json" || true
   log "métricas finais: $(cat "$out/metricas.json" 2>/dev/null)"
   return "$rc"
 }
+
+case "${2:-}" in sync|async) use_docker_host "$2" ;; esac
 
 case "${1:-}" in
   dataset) shift; cmd_dataset "$@" ;;

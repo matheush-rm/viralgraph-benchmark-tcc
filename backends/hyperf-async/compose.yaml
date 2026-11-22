@@ -95,7 +95,7 @@ services:
       - rabbitmq:/var/lib/rabbitmq
       # Plugin Prometheus (porta 15692): profundidade das filas para a observabilidade.
       - ./docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
-    ports: ["127.0.0.1:${RABBITMQ_METRICS_PORT:-15692}:15692"]
+    ports: ["${BIND_ADDR:-127.0.0.1}:${RABBITMQ_METRICS_PORT:-15692}:15692"]
     cpus: ${RABBITMQ_CPUS:-0.05}
     mem_limit: ${RABBITMQ_MEMORY:-512m}
     memswap_limit: ${RABBITMQ_MEMORY:-512m}

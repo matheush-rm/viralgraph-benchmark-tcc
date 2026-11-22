@@ -1,0 +1,16 @@
+# cAdvisor nos alvos da Azure (vbt-sync, vbt-async), fora do orçamento das arquiteturas.
+# Escuta no IP privado (BIND_ADDR); o Prometheus do front faz o scrape pela VNet.
+name: tcc-observability-target
+services:
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    restart: unless-stopped
+    ports: ["${BIND_ADDR:?BIND_ADDR is required}:8088:8080"]
+    privileged: true
+    devices: ["/dev/kmsg"]
+    command: ["--docker_only=true", "--housekeeping_interval=2s", "--store_container_labels=true"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro

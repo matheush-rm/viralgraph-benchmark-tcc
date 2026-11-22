@@ -1,7 +1,7 @@
 services:
   nginx:
     ports: !override
-      - "127.0.0.1:${BENCHMARK_PORT:-19999}:80"
+      - "${BIND_ADDR:-127.0.0.1}:${BENCHMARK_PORT:-19999}:80"
 
   api1:
     environment:
