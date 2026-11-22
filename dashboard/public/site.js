@@ -525,6 +525,21 @@ function renderResults() {
   }
 }
 
+
+// ================================================================ observabilidade: ilustração do p95
+function drawP95() {
+  const v = [8, 9, 10, 10, 11, 12, 12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 25, 28, 32, 70];
+  const svg = d3.select('#p95'), W = 420, H = 210, B = 24, T = 14;
+  const x = d3.scaleBand().domain(d3.range(v.length)).range([0, W - 60]).padding(0.2);
+  const y = d3.scaleLinear().domain([0, 72]).range([H - B, T]);
+  svg.append('g').selectAll('rect').data(v).join('rect').attr('class', (_, i) => (i === v.length - 1 ? 'slow' : null))
+    .attr('x', (_, i) => x(i)).attr('width', x.bandwidth()).attr('y', (d) => y(d)).attr('height', (d) => y(0) - y(d)).attr('rx', 1.5);
+  svg.append('line').attr('class', 'lim').attr('x1', 0).attr('x2', W - 56).attr('y1', y(32)).attr('y2', y(32));
+  svg.append('text').attr('x', W - 52).attr('y', y(32) + 4).text('p95');
+  svg.append('text').attr('class', 'lo').attr('x', 0).attr('y', H - 6).text('20 requisições, da mais rápida à mais lenta');
+  svg.append('text').attr('class', 'lo').attr('x', x(v.length - 1) + x.bandwidth() / 2).attr('y', y(70) - 6).attr('text-anchor', 'middle').text('5% mais lentas');
+}
+
 // ================================================================ início
 setupNav();
 setupPresent();
@@ -532,5 +547,6 @@ drawCover();
 drawNetwork();
 drawCascade();
 drawBudgets();
+drawP95();
 setupSim();
 setupResults();

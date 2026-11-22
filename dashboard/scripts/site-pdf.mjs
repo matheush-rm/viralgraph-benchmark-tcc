@@ -26,35 +26,40 @@ await sleep(3000);
 await js(`document.body.classList.add('present');
 const st=document.createElement('style');st.textContent=\`
 #dots,#hud,.progress,.cta,#res-tabs,.sim-controls,.sim-grid,#cascata .btn-row,#cascata .counters{display:none!important}
-.limits summary{list-style:none;cursor:default}.limits summary::-webkit-details-marker{display:none}
 .casc-pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.casc-pair figure{margin:0}
 .casc-pair figcaption{text-align:center;font-size:.85rem;color:var(--ink-2);margin-top:.25rem}.casc-pair figcaption b{color:var(--ink)}
 #pico .charts{margin-top:1.5rem}.reveal{opacity:1!important;transform:none!important}\`;document.head.append(st);
-document.querySelector('.limits').open=true;`);
+`);
 const cap = async () => { const s = await send('Page.captureScreenshot', { format: 'png' }); pages.push(s.data); };
 const go = async (sid, wait, extra = '') => { await js(`document.getElementById('${sid}').scrollIntoView({behavior:'instant'});${extra}`); await sleep(wait); };
-await go('inicio', 3500); await cap();
-await go('problema', 1500); await cap();
-await go('rede', 3000); await cap();
-// cascata: estado final de celebridade e de pessoa comum, lado a lado
-await go('cascata', 7500);
-await js(`window.__c=[];const snap=(t)=>window.__c.push({t,svg:document.getElementById('cascade').cloneNode(true),r:document.getElementById('cc-reach').textContent,w:document.getElementById('cc-writes').textContent});snap('Celebridade publica');window.__snap=snap;document.querySelector('[data-cascade=leaf]').click();`);
-await sleep(7500);
-await js(`__snap('Pessoa comum publica');
+// Percorre todos os slides na ordem do HTML; cascata, simulação e resultados têm tratamento próprio.
+const ids = (await js(`JSON.stringify([...document.querySelectorAll('.slide')].map((s)=>s.id))`)).result.value;
+for (const sid of JSON.parse(ids)) {
+  if (sid === 'cascata') {
+    // estado final de celebridade e de pessoa comum, lado a lado
+    await go('cascata', 7500);
+    await js(`window.__c=[];const snap=(t)=>window.__c.push({t,svg:document.getElementById('cascade').cloneNode(true),r:document.getElementById('cc-reach').textContent,w:document.getElementById('cc-writes').textContent});snap('Celebridade publica');window.__snap=snap;document.querySelector('[data-cascade=leaf]').click();`);
+    await sleep(7500);
+    await js(`__snap('Pessoa comum publica');
 const fig=document.querySelector('#cascata .graph-fig');const leg=fig.querySelector('.legend-inline');
 const pair=document.createElement('div');pair.className='casc-pair';
 for(const c of __c){c.svg.querySelectorAll('.pulses').forEach(p=>p.remove());const f=document.createElement('figure');f.append(c.svg);const cp=document.createElement('figcaption');cp.innerHTML='<b>'+c.t+'</b><br>'+c.r+' pessoas alcançadas · '+c.w+' registros salvos';f.append(cp);pair.append(f);}
 fig.replaceChildren(pair,leg);
 document.querySelector('#cascata .lead').textContent='O mesmo post, publicado por uma celebridade e por uma pessoa comum, depois de até 4 ondas de compartilhamento. Cada pessoa que recebe o post no feed é mais um registro que o servidor precisa salvar.';`);
-await sleep(500); await cap();
-await go('arquiteturas', 1500); await cap();
-await go('pico', 21000, `document.getElementById('sim-play').click();const p=document.createElement('p');p.className='lead';p.style.maxWidth='62rem';p.innerHTML='Simulação simplificada de um pico viral, só para ilustrar (não são medições). Na área cinza chegam pedidos. <b style="color:var(--sync)">Síncrono</b>: a espera sobe até 30 s e as pessoas desistem. <b style="color:var(--async)">Com fila</b>: a resposta continua rápida; o trabalho fica guardado e é terminado depois que os pedidos param.';document.querySelector('#pico h2').after(p);`);
-await cap();
-for (let i = 0; i < 3; i++) {
-  await go('resultados', 2000, `document.querySelectorAll('#res-tabs button')[${i}].click();document.querySelector('#resultados h2').textContent='O que medimos: '+document.querySelectorAll('#res-tabs button')[${i}].textContent.toLowerCase();document.querySelector('#resultados > .wrap > .note').textContent='Valor médio dos testes (± quanto variou entre eles). Fonte: artigo do TCC.';`);
-  await cap();
+    await sleep(500); await cap();
+  } else if (sid === 'pico') {
+    await go('pico', 21000, `document.getElementById('sim-play').click();const p=document.createElement('p');p.className='lead';p.style.maxWidth='62rem';p.innerHTML='Simulação simplificada de um pico viral, só para ilustrar (não são medições). Na área cinza chegam pedidos. <b style="color:var(--sync)">Síncrono</b>: a espera sobe até 30 s e as pessoas desistem. <b style="color:var(--async)">Com fila</b>: a resposta continua rápida; o trabalho fica guardado e é terminado depois que os pedidos param.';document.querySelector('#pico h2').after(p);`);
+    await cap();
+  } else if (sid === 'resultados') {
+    for (let i = 0; i < 3; i++) {
+      await go('resultados', 2000, `document.querySelectorAll('#res-tabs button')[${i}].click();document.querySelector('#resultados h2').textContent='O que medimos: '+document.querySelectorAll('#res-tabs button')[${i}].textContent.toLowerCase();document.querySelector('#resultados > .wrap > .note').textContent='Valor médio dos testes (± quanto variou entre eles). Fonte: artigo do TCC.';`);
+      await cap();
+    }
+  } else {
+    await go(sid, sid === 'inicio' ? 3500 : sid === 'rede' ? 3000 : 1500);
+    await cap();
+  }
 }
-await go('conclusao', 1500); await cap();
 // Monta o PDF com as capturas, uma por página 16:9.
 await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
 const { frameTree } = await send('Page.getFrameTree');
