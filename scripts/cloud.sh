@@ -11,6 +11,9 @@
 #                                       observabilidade e serviço do painel no front
 #   scripts/cloud.sh run <args do make> roda um alvo do Makefile no front com o ambiente da nuvem
 #   scripts/cloud.sh pull               traz code/k6/results do front para code/k6/results-azure
+#   scripts/cloud.sh destroy            apaga as VMs pagas por inteiro (custo zero parado); guarda
+#                                       os snapshots no front (= scripts/servidores-down.sh)
+#   scripts/cloud.sh create             recria as VMs pagas e prepara tudo (= scripts/servidores-up.sh)
 #
 # O front (free tier) nunca é desligado por este script.
 set -euo pipefail
@@ -153,8 +156,16 @@ cmd_bootstrap() {
   for t in sync async; do
     log "$t: cAdvisor"
     ssh_to "$t" "cd $VBT_REMOTE_DIR && BIND_ADDR=$(vbt_ip_of "$t") docker compose -f observability/compose.target.yaml up -d"
-    log "$t: snapshot (fora do orçamento medido)"
-    on_front_job "snapshot-$t" "scripts/viral.sh snapshot $t"
+    # Cópia do snapshot guardada no front (sobrevive ao destroy): recriar o alvo não refaz o seed.
+    if ssh_to front "test -f $(snap_of "$t")"; then
+      log "$t: snapshot copiado do front"
+      ssh_to front "ssh $VBT_USER@$(vbt_ip_of "$t") mkdir -p $VBT_SNAPSHOTS && \
+        rsync -a $(snap_of "$t") $VBT_USER@$(vbt_ip_of "$t"):$VBT_SNAPSHOTS/"
+    else
+      log "$t: snapshot (fora do orçamento medido)"
+      on_front_job "snapshot-$t" "scripts/viral.sh snapshot $t"
+      save_snapshot "$t"
+    fi
   done
   log "front: observabilidade (Prometheus, Grafana, cAdvisor)"
   on_front_job obs-up "scripts/viral.sh obs up"
@@ -165,6 +176,69 @@ cmd_bootstrap() {
   ssh_to front "sudo install -m 644 $VBT_REMOTE_DIR/infra/azure/vbt-auto-deallocate.service \
     $VBT_REMOTE_DIR/infra/azure/vbt-auto-deallocate.timer /etc/systemd/system/ \
     && sudo systemctl daemon-reload && sudo systemctl enable --now vbt-auto-deallocate.timer"
+}
+
+VBT_SNAPSHOTS="$VBT_REMOTE_DIR/code/dataset/out/snapshots"
+snap_of() { [ "$1" = sync ] && echo "$VBT_SNAPSHOTS/sync-mysql.tar" || echo "$VBT_SNAPSHOTS/async-neo4j.tar"; }
+vm_exists() { az vm show -g "$VBT_RG" -n "vbt-$1" -o none >/dev/null 2>&1; }
+
+# Snapshot do alvo -> front (o volume no alvo pertence ao root do docker; o tar é legível).
+save_snapshot() {
+  local t="$1"
+  ssh_to front "mkdir -p $VBT_SNAPSHOTS && rsync -a $VBT_USER@$(vbt_ip_of "$t"):$(snap_of "$t") $VBT_SNAPSHOTS/"
+  log "$t: snapshot guardado no front"
+}
+
+# Host key nova a cada VM recriada no mesmo IP: limpa as entradas antigas (local e front).
+forget_host_keys() {
+  local t
+  for t in "$@"; do
+    ssh-keygen -R "$(vbt_ip_of "$t")" >/dev/null 2>&1 || true
+    ssh_to front "ssh-keygen -R $(vbt_ip_of "$t") >/dev/null 2>&1 || true"
+  done
+}
+
+# Apaga as VMs pagas por inteiro (VM, disco, NIC, IP de saída): parado, o custo delas vai a zero.
+# Front, rede, dataset, snapshots (copiados para o front) e resultados ficam.
+cmd_destroy() {
+  if [ "${FORCE:-0}" != 1 ] && ssh_to front pgrep -x k6 >/dev/null 2>&1; then
+    die "k6 rodando no front; espere terminar ou use FORCE=1"
+  fi
+  local t vm disk
+  for t in sync async; do
+    vm="vbt-$t"
+    vm_exists "$t" || { log "$vm já não existe"; continue; }
+    if ! ssh_to front "test -f $(snap_of "$t")"; then
+      log "$vm: guardando snapshot no front antes de apagar"
+      [ "$(az vm show -d -g "$VBT_RG" -n "$vm" --query powerState -o tsv)" = "VM running" ] \
+        || az vm start -g "$VBT_RG" -n "$vm" -o none
+      for _ in $(seq 1 30); do ssh_to "$t" true 2>/dev/null && break; sleep 5; done
+      save_snapshot "$t"
+    fi
+    disk="$(az vm show -g "$VBT_RG" -n "$vm" --query storageProfile.osDisk.name -o tsv)"
+    log "$vm: apagando VM, disco e NIC"
+    az vm delete -g "$VBT_RG" -n "$vm" --yes -o none
+    az disk delete -g "$VBT_RG" -n "$disk" --yes -o none
+    az network nic delete -g "$VBT_RG" -n "${vm}VMNic" -o none 2>/dev/null || true
+    az network public-ip delete -g "$VBT_RG" -n "$vm-egress" -o none 2>/dev/null || true
+  done
+  forget_host_keys sync async
+  cmd_status
+}
+
+# Recria as VMs pagas e deixa tudo pronto para rodar (snapshot vem do front, sem refazer o seed).
+cmd_create() {
+  local missing=() t
+  for t in sync async; do vm_exists "$t" || missing+=("$t"); done
+  if [ "${#missing[@]}" -gt 0 ]; then
+    "$ROOT/infra/azure/provision.sh"
+    forget_host_keys "${missing[@]}"
+  fi
+  cmd_up
+  for t in sync async; do ssh_to "$t" bash -s < "$ROOT/infra/azure/setup-target.sh"; done
+  cmd_sync
+  cmd_bootstrap
+  log "alvos prontos. Ao terminar: scripts/servidores-down.sh"
 }
 
 cmd_run() { on_front_job "run-$(date -u +%Y%m%dT%H%M%SZ)" "make $(printf '%q ' "$@")"; }
@@ -186,5 +260,7 @@ case "${1:-}" in
   bootstrap) cmd_bootstrap ;;
   run) shift; cmd_run "$@" ;;
   pull) cmd_pull ;;
-  *) sed -n '2,16p' "$0"; exit 1 ;;
+  create) cmd_create ;;
+  destroy) cmd_destroy ;;
+  *) sed -n '2,19p' "$0"; exit 1 ;;
 esac

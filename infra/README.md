@@ -45,12 +45,14 @@ O painel é **público, inclusive o `/lab`**. O servidor só aceita um run por v
 ./scripts/cloud.sh bootstrap        # vendor, snapshots, cAdvisor, observabilidade, painel, timer
 ./infra/cloudflare/setup.sh        # tunnel, DNS, cloudflared (requer `nvm use 24`); ACCESS_EMAILS="a@x" adiciona login
 
-# A cada sessão de experimentos
-./scripts/cloud.sh up
+# A cada sessão de experimentos (alvos existem só enquanto há teste)
+./scripts/servidores-up.sh          # recria vbt-sync/vbt-async e prepara (~15 min; snapshot vem do front)
 #   pelo painel: https://viralgraph-benchmark-tcc.matheushrm.dev/lab
 #   ou no terminal: ./scripts/cloud.sh run viral-tcc-all VIRAL_ARCH=sync
 ./scripts/cloud.sh pull             # resultados -> code/k6/results-azure/
-./scripts/cloud.sh down             # desaloca vbt-sync e vbt-async e remove os IPs de saída
+./scripts/servidores-down.sh        # apaga vbt-sync/vbt-async por inteiro (VM, disco, NIC, IP): custo zero
+
+# Pausa curta entre testes (mantém discos, ~US$ 3,36/mês cada): cloud.sh down / cloud.sh up
 ./scripts/cloud.sh status
 ```
 
@@ -63,7 +65,7 @@ Depois de mudar o código localmente, rode `./scripts/cloud.sh sync` de novo. O 
 | Item | Custo |
 |---|---|
 | `vbt-sync` + `vbt-async` ligadas | 2 × US$ 0,121/h (compute) + 2 × US$ 0,005/h (IP de saída) |
-| Discos dos alvos (StandardSSD E4, 32 GB) | ~US$ 3,36/mês cada, cobrado mesmo com a VM desalocada |
+| Discos dos alvos (StandardSSD E4, 32 GB) | ~US$ 3,36/mês cada enquanto existem; `servidores-down.sh` apaga |
 | `vbt-front` | free tier (750 h/mês de B2ats_v2) ⚠️ ver limitações |
 | Disco do front (Premium P6, 64 GB) | free tier (2 × P6) ⚠️ ver limitações |
 

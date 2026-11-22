@@ -54,8 +54,11 @@ create_vm "$VBT_ASYNC" vbt-target-nsg no
 az vm identity assign -g "$VBT_RG" -n vbt-front -o none
 FRONT_PRINCIPAL="$(az vm show -g "$VBT_RG" -n vbt-front --query identity.principalId -o tsv)"
 for vm in "${VBT_PAID[@]}"; do
+  scope="$(az vm show -g "$VBT_RG" -n "$vm" --query id -o tsv)"
+  [ -n "$(az role assignment list --assignee "$FRONT_PRINCIPAL" --scope "$scope" \
+      --role "Virtual Machine Contributor" --query '[0].id' -o tsv)" ] && continue
   az role assignment create --assignee-object-id "$FRONT_PRINCIPAL" --assignee-principal-type ServicePrincipal \
-    --role "Virtual Machine Contributor" --scope "$(az vm show -g "$VBT_RG" -n "$vm" --query id -o tsv)" -o none
+    --role "Virtual Machine Contributor" --scope "$scope" -o none
 done
 log "front pode desalocar ${VBT_PAID[*]} (timer instalado no bootstrap)"
 
