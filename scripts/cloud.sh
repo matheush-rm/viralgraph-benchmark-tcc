@@ -13,6 +13,7 @@
 #   scripts/cloud.sh pull               traz code/k6/results do front para code/k6/results-azure
 #   scripts/cloud.sh destroy            apaga as VMs pagas por inteiro (custo zero parado); guarda
 #                                       os snapshots no front (= scripts/servidores-down.sh)
+#   scripts/cloud.sh egress on|off      IP de saída dos alvos (só para setup/build sem cache; ~US$ 3,6/mês cada)
 #   scripts/cloud.sh create             recria as VMs pagas e prepara tudo (= scripts/servidores-up.sh)
 #
 # O front (free tier) nunca é desligado por este script.
@@ -127,6 +128,11 @@ cmd_sync() {
     | rsync -a --from0 --files-from=- -e "ssh ${SSH_OPTS[*]}" ./ "$VBT_USER@$front:$VBT_REMOTE_DIR/")
   rsync -a --exclude snapshots -e "ssh ${SSH_OPTS[*]}" "$ROOT/code/dataset/out/" \
     "$VBT_USER@$front:$VBT_REMOTE_DIR/code/dataset/out/"
+  # Snapshots locais (só se o front ainda não tem): bootstrap copia aos alvos sem refazer o seed.
+  if [ -d "$ROOT/code/dataset/out/snapshots" ]; then
+    rsync -a --ignore-existing -e "ssh ${SSH_OPTS[*]}" "$ROOT/code/dataset/out/snapshots/" \
+      "$VBT_USER@$front:$VBT_REMOTE_DIR/code/dataset/out/snapshots/"
+  fi
   # Alvos desligados ficam para o próximo sync (cmd_up não sincroniza sozinho).
   local running=()
   for t in sync async; do
@@ -172,6 +178,10 @@ cmd_bootstrap() {
   log "front: serviço do painel"
   ssh_to front "sudo install -m 644 $VBT_REMOTE_DIR/infra/azure/vbt-dashboard.service /etc/systemd/system/ \
     && sudo systemctl daemon-reload && sudo systemctl enable --now vbt-dashboard && sudo systemctl restart vbt-dashboard"
+  if [ "${AUTO_DEALLOCATE:-0}" != 1 ]; then
+    ssh_to front "sudo systemctl disable --now vbt-auto-deallocate.timer 2>/dev/null || true"
+    log "front: sem timer de desalocação (AUTO_DEALLOCATE=1 para ligar)"; return 0
+  fi
   log "front: timer de desalocação das pagas (06:00 UTC)"
   ssh_to front "sudo install -m 644 $VBT_REMOTE_DIR/infra/azure/vbt-auto-deallocate.service \
     $VBT_REMOTE_DIR/infra/azure/vbt-auto-deallocate.timer /etc/systemd/system/ \
@@ -261,6 +271,7 @@ case "${1:-}" in
   run) shift; cmd_run "$@" ;;
   pull) cmd_pull ;;
   create) cmd_create ;;
+  egress) for vm in "${VBT_PAID[@]}"; do "egress_${2:?on|off}" "$vm"; done; cmd_status ;;
   destroy) cmd_destroy ;;
-  *) sed -n '2,19p' "$0"; exit 1 ;;
+  *) sed -n '2,20p' "$0"; exit 1 ;;
 esac

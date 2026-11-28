@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Cria (uma vez, idempotente) a infraestrutura da execução na Azure: RG, VNet, NSGs e 3 VMs.
-#   vbt-front  B2ats_v2 (free tier)  IP público, SSH só do IP de quem provisiona
-#   vbt-sync   D2as_v4 (pago)        sem IP público, entrada só da VNet
-#   vbt-async  D2as_v4 (pago)        sem IP público, entrada só da VNet
+#   vbt-front  B2pts_v2 ARM (free tier)  IP público, SSH só do IP de quem provisiona
+#   vbt-sync   B2ats_v2                  sem IP público, entrada só da VNet
+#   vbt-async  B2ats_v2                  sem IP público, entrada só da VNet
 # Depois: scripts/cloud.sh setup && sync && bootstrap (ver infra/README.md).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,11 +35,12 @@ create_vm() {
   local name size ip disk sku
   name="$(vbt_field "$spec" 0)"; size="$(vbt_field "$spec" 1)"; ip="$(vbt_field "$spec" 2)"
   disk="$(vbt_field "$spec" 3)"; sku="$(vbt_field "$spec" 4)"
+  local image="$VBT_IMAGE"; [ "$(vbt_field "$spec" 5)" = arm64 ] && image="$VBT_IMAGE_ARM"
   if exists az vm show -g "$VBT_RG" -n "$name"; then log "$name já existe"; return; fi
   log "criando $name ($size, $ip, disco ${disk}G $sku)"
   local pip=(--public-ip-address "")
   [ "$public" = yes ] && pip=(--public-ip-address "$name-ip" --public-ip-sku Standard)
-  az vm create -g "$VBT_RG" -n "$name" -l "$VBT_LOCATION" --size "$size" --image "$VBT_IMAGE" \
+  az vm create -g "$VBT_RG" -n "$name" -l "$VBT_LOCATION" --size "$size" --image "$image" \
     --admin-username "$VBT_USER" --ssh-key-values "$VBT_SSH_PUBKEY" \
     --vnet-name "$VBT_VNET" --subnet "$VBT_SUBNET" --private-ip-address "$ip" --nsg "$nsg" "${pip[@]}" \
     --os-disk-size-gb "$disk" --storage-sku "$sku" -o none

@@ -10,8 +10,9 @@ command -v docker >/dev/null || curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker "$USER"
 sudo install -d -o "$USER" -g "$USER" /opt/vbt
 if ! k6 version 2>/dev/null | grep -q "$K6_VERSION"; then
-  curl -fsSL "https://github.com/grafana/k6/releases/download/$K6_VERSION/k6-$K6_VERSION-linux-amd64.tar.gz" | tar -xz -C /tmp
-  sudo install "/tmp/k6-$K6_VERSION-linux-amd64/k6" /usr/local/bin/k6
+  arch="$(dpkg --print-architecture)"  # amd64 ou arm64 (front em B2pts_v2)
+  curl -fsSL "https://github.com/grafana/k6/releases/download/$K6_VERSION/k6-$K6_VERSION-linux-$arch.tar.gz" | tar -xz -C /tmp
+  sudo install "/tmp/k6-$K6_VERSION-linux-$arch/k6" /usr/local/bin/k6
 fi
 if ! node --version 2>/dev/null | grep -q '^v24'; then
   curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - >/dev/null

@@ -58,7 +58,7 @@ services:
     <<: *app
     cpus: ${API_CPUS:-0.45}
     mem_limit: ${API_MEMORY:-512m}
-    memswap_limit: ${API_MEMORY:-512m}
+    memswap_limit: ${API_MEMSWAP:-${API_MEMORY:-512m}}
     healthcheck:
       test: ["CMD", "php", "-r", "$$s=@fsockopen('127.0.0.1',9000); exit($$s?0:1);"]
       interval: 10s
@@ -69,7 +69,7 @@ services:
     <<: *app
     cpus: ${API_CPUS:-0.45}
     mem_limit: ${API_MEMORY:-512m}
-    memswap_limit: ${API_MEMORY:-512m}
+    memswap_limit: ${API_MEMSWAP:-${API_MEMORY:-512m}}
     healthcheck:
       test: ["CMD", "php", "-r", "$$s=@fsockopen('127.0.0.1',9000); exit($$s?0:1);"]
       interval: 10s
@@ -85,7 +85,7 @@ services:
       - .:/var/www/html:ro
     cpus: ${NGINX_CPUS:-0.10}
     mem_limit: ${NGINX_MEMORY:-64m}
-    memswap_limit: ${NGINX_MEMORY:-64m}
+    memswap_limit: ${NGINX_MEMSWAP:-${NGINX_MEMORY:-64m}}
     depends_on:
       api1:
         condition: service_healthy
@@ -109,7 +109,7 @@ services:
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
     cpus: ${MYSQL_CPUS:-0.50}
     mem_limit: ${MYSQL_MEMORY:-1856m}
-    memswap_limit: ${MYSQL_MEMORY:-1856m}
+    memswap_limit: ${MYSQL_MEMSWAP:-${MYSQL_MEMORY:-1856m}}
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD}"]
       interval: 5s

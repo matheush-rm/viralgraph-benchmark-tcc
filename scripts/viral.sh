@@ -132,7 +132,8 @@ cmd_restore() {
   docker run --rm -v "$volume:/data" -v "$SNAPSHOTS:/snap:ro" "$ALPINE" tar -C /data -xpf "/snap/$arch-$store.tar"
   t1=$(date +%s.%N)
   log "$arch: volume restaurado em $(printf '%.1f' "$(echo "$t1 - $t0" | bc)")s; subindo serviços"
-  compose "$arch" up -d --wait --build
+  # VIRAL_BUILD=0 (nuvem, alvos sem saída de internet): usa as imagens já construídas.
+  if [ "${VIRAL_BUILD:-1}" = 0 ]; then compose "$arch" up -d --wait; else compose "$arch" up -d --wait --build; fi
   log "$arch: pronto em $(printf '%.1f' "$(echo "$(date +%s.%N) - $t0" | bc)")s (restauração + healthchecks)"
 }
 

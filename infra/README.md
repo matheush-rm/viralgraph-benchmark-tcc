@@ -67,7 +67,7 @@ Depois de mudar o código localmente, rode `./scripts/cloud.sh sync` de novo. O 
 | `vbt-sync` + `vbt-async` ligadas | 2 × US$ 0,121/h (compute) + 2 × US$ 0,005/h (IP de saída) |
 | Discos dos alvos (StandardSSD E4, 32 GB) | ~US$ 3,36/mês cada enquanto existem; `servidores-down.sh` apaga |
 | `vbt-front` | free tier (750 h/mês de B2ats_v2) ⚠️ ver limitações |
-| Disco do front (Premium P6, 64 GB) | free tier (2 × P6) ⚠️ ver limitações |
+| Disco do front (StandardSSD E4, 32 GB) | ~US$ 3,36/mês (Premium P6 64 GB custou caro sem free tier garantido) |
 
 Rede de segurança: o timer `vbt-auto-deallocate` do front desaloca as VMs pagas todo dia às 06:00 UTC (03:00 em Brasília) se nenhum k6 estiver rodando. Ele usa a managed identity do front, com papel *Virtual Machine Contributor* apenas nas duas VMs pagas. O auto-shutdown nativo da Azure não existe em `chilecentral`. O timer não remove os IPs de saída; o `cloud.sh status` avisa se algum ficou.
 
