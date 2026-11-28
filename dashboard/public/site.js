@@ -69,6 +69,7 @@ const go = (i) => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollInto
 // ---------------------------------------------------------------- modo apresentação
 function present(on) {
   document.body.classList.toggle('present', on);
+  document.documentElement.classList.toggle('present', on);
   $('#hud').hidden = !on;
   if (on) {
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -132,14 +133,8 @@ async function drawNetwork() {
   if (c?.usuarios) $('#net-users').textContent = fmtInt(c.usuarios);
   $('#net-median').textContent = fmtInt(common.median);
   if (c?.relacoes_seguir) $('#net-title').textContent = `20 pessoas têm ${fmtInt((d3.sum(celebs) / c.relacoes_seguir) * 100)}% de todos os seguidores`;
-  const facts = c ? [['pessoas', c.usuarios], ['ligações “segue”', c.relacoes_seguir], ['posts', c.posts_criados], ['compartilhamentos', c.compartilhamentos], ['posts entregues em feeds', c.entradas_feed], ['posts virais', ds.distribution.viral_posts]] : [];
-  $('#net-facts').replaceChildren(...facts.map(([k, v]) => {
-    const d = document.createElement('div');
-    d.innerHTML = `<dt>${k}</dt><dd>${fmtInt(v)}</dd>`;
-    return d;
-  }));
 
-  const W = 600, H = 340, L = 46, B = 30, T = 18, tailW = 120;
+  const W = 600, H = 360, L = 84, B = 34, T = 22, tailW = 130;
   const svg = d3.select('#zipf');
   const x = d3.scaleBand().domain(d3.range(celebs.length)).range([L, W - tailW - 24]).padding(0.18);
   const y = d3.scaleLinear().domain([0, 5000]).range([H - B, T]);
@@ -150,20 +145,20 @@ async function drawNetwork() {
   const bars = svg.append('g').selectAll('rect').data(celebs).join('rect').attr('class', 'celeb')
     .attr('x', (_, i) => x(i)).attr('width', x.bandwidth()).attr('y', y(0)).attr('height', 0).attr('rx', 1.5);
   bars.append('title').text((d, i) => `${i + 1}ª celebridade: ${fmtInt(d)} seguidores`);
-  svg.append('text').attr('x', L).attr('y', H - 8).text('maior celebridade');
-  svg.append('text').attr('x', W - tailW - 24).attr('y', H - 8).attr('text-anchor', 'end').text('20ª');
+  svg.append('text').attr('class', 'axl').attr('transform', `translate(14,${(T + H - B) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('nº de seguidores');
+  svg.append('text').attr('x', (L + W - tailW - 24) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('as 20 celebridades');
   const tx = W - tailW;
   svg.append('rect').attr('class', 'common').attr('x', tx).attr('width', tailW).attr('y', y(common.max)).attr('height', Math.max(2, y(0) - y(common.max)));
-  svg.append('text').attr('class', 'tail-label').attr('x', tx).attr('y', y(0) - 46).text('10.000 pessoas comuns');
-  svg.append('text').attr('x', tx).attr('y', y(0) - 30).text(`mediana ${fmtInt(common.median)} seguidores`);
-  svg.append('text').attr('x', tx).attr('y', y(0) - 14).text(`máximo ${fmtInt(common.max)}`);
+  svg.append('text').attr('class', 'tail-label').attr('x', tx).attr('y', y(0) - 48).text('10.000 pessoas');
+  svg.append('text').attr('class', 'tail-label').attr('x', tx).attr('y', y(0) - 28).text('comuns');
+  svg.append('text').attr('x', tx).attr('y', y(0) - 8).text(`até ${fmtInt(common.max)} cada`);
   const vals = svg.append('g');
 
   onView($('#zipf'), () => {
     bars.transition().delay((_, i) => i * 45).duration(700).ease(d3.easeCubicOut)
       .attr('y', (d) => y(d)).attr('height', (d) => y(0) - y(d))
       .on('end', (d, i) => {
-        if (i === 0 || i === celebs.length - 1) vals.append('text').attr('class', 'val').attr('text-anchor', 'middle')
+        if (i === celebs.length - 1) vals.append('text').attr('class', 'val').attr('text-anchor', 'middle')
           .attr('x', x(i) + x.bandwidth() / 2).attr('y', y(d) - 6).text(fmtInt(d));
       });
   });
@@ -263,20 +258,6 @@ function pulse(d) {
     .attr('opacity', 0.9).transition().duration(1100).attr('r', nodeR(d) + 26).attr('opacity', 0).remove();
 }
 
-// ================================================================ arquiteturas: orçamento
-function drawBudgets() {
-  const parts = {
-    sync: { cpu: [['entrada', 0.1], ['aplicação', 0.4], ['MySQL', 1.0, 1]], mem: [['entrada', 64], ['aplicação', 640], ['MySQL', 2296, 1]] },
-    async: { cpu: [['entrada', 0.1], ['aplicação', 0.4], ['worker', 0.3], ['fila', 0.2], ['Neo4j', 0.5, 1]], mem: [['entrada', 64], ['aplicação', 640], ['worker', 384], ['fila', 512], ['Neo4j', 1400, 1]] },
-  };
-  const mb = (v) => (v >= 1000 ? `${fmtNum(v / 1000, 1)} GB` : `${v} MB`);
-  for (const el of $$('.budget')) {
-    const p = parts[el.dataset.arch];
-    const row = (label, list, total, fmt) => `<div class="row"><span>${label}</span><div class="bars">${list.map(([n, v, db]) => `<span class="${db ? 'db' : ''}" style="flex:${v} 1 0" title="${n}: ${fmt(v)}">${v / total > 0.12 ? `${n} ${fmt(v)}` : ''}</span>`).join('')}</div><b>${fmt(total)}</b></div>`;
-    el.innerHTML = row('Processador', p.cpu, 1.5, (v) => `${fmtNum(v, 1)}`) + row('Memória', p.mem, 3000, mb);
-  }
-}
-
 // ================================================================ simulação ilustrativa
 // Modelo de filas simplificado. Parâmetros escolhidos para ilustrar o comportamento (não medidos).
 const SIM = { DT: 0.1, RAMP: 30, LOAD_END: 90, END: 180, RATE: 25, TIMEOUT: 30, W_SYNC: 5000, W_ASYNC: 9000, ACCEPT: 0.03, SPEED: 10 };
@@ -334,14 +315,15 @@ function p95(list, t) {
 }
 
 function setupCharts() {
-  const mk = (sel, yMax, fmtY, limit) => {
-    const W = 560, H = 220, m = { l: 44, r: 12, t: 10, b: 24 };
+  const mk = (sel, yMax, fmtY, yLabel, limit) => {
+    const W = 480, H = 260, m = { l: 80, r: 12, t: 10, b: 50 };
     const svg = d3.select(sel);
     const x = d3.scaleLinear().domain([0, SIM.END]).range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t]);
     svg.append('rect').attr('class', 'load-zone').attr('x', x(0)).attr('width', x(SIM.LOAD_END) - x(0)).attr('y', m.t).attr('height', H - m.b - m.t);
-    svg.append('text').attr('x', x(SIM.LOAD_END) - 6).attr('y', m.t + 12).attr('text-anchor', 'end').text('chegando pedidos');
-    const gx = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((d) => `${d} s`));
+    svg.append('text').attr('class', 'axl').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('tempo desde o início do teste');
+    svg.append('text').attr('class', 'axl').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(yLabel);
+    const gx = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(4).tickFormat((d) => `${d} s`));
     const gy = svg.append('g').attr('transform', `translate(${m.l},0)`);
     if (limit) {
       svg.append('line').attr('class', 'limit').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(limit)).attr('y2', y(limit));
@@ -364,41 +346,10 @@ function setupCharts() {
       reset() { if (!limit) { y.domain([0, yMax]); axisY(); } ps.attr('d', null); pa.attr('d', null); },
     };
   };
-  charts = { resp: mk('#ch-resp', 32, (d) => `${d} s`, 30), pend: mk('#ch-pend', 100, (d) => fmtInt(d)) };
+  charts = { resp: mk('#ch-resp', 32, (d) => `${d} s`, 'espera', 30), pend: mk('#ch-pend', 100, (d) => fmtInt(d), 'posts na espera') };
 }
 
 function renderSim(S) {
-  const pend = (a) => a.q.length - a.qh;
-  for (const k of ['sync', 'async']) {
-    const a = S[k];
-    const last = [...a.series].reverse().find((d) => d.resp != null);
-    const fp = a.arrivals ? (a.fails / a.arrivals) * 100 : 0;
-    $(`#k-${k}-p95`).textContent = last?.resp == null ? '–' : fmtSec(last.resp);
-    $(`#k-${k}-p95`).classList.toggle('bad', (last?.resp ?? 0) >= 10);
-    $(`#k-${k}-fail`).textContent = `${fmtNum(fp, fp && fp < 1 ? 1 : 0)}%`;
-    $(`#k-${k}-fail`).classList.toggle('bad', fp > 1);
-    $(`#k-${k}-pend`).textContent = fmtInt(pend(a));
-  }
-  const ps = pend(S.sync), pa = pend(S.async);
-  const meter = (id, v, hot) => { const el = $(id); el.style.width = `${Math.min(100, v * 100)}%`; el.classList.toggle('hot', !!hot); };
-  meter('#m-sync-app', ps / 16, ps >= 16);
-  meter('#m-sync-db', S.sync.work / SIM.W_SYNC, S.sync.work > SIM.W_SYNC);
-  meter('#m-async-app', rateAt(S.t) / (SIM.RATE * 2));
-  meter('#m-async-q', pa / 1500);
-  meter('#m-async-db', Math.min(1, S.async.work / SIM.W_ASYNC));
-  const ls = [...S.sync.series].reverse().find((d) => d.resp != null)?.resp ?? 0;
-  const sf = S.sync.arrivals ? S.sync.fails / S.sync.arrivals : 0;
-  const status = (id, cls, text) => { const el = $(id); el.className = `status ${cls}`; el.textContent = text; };
-  const done = S.t >= SIM.END - 0.05;
-  if (S.t === 0) { status('#st-sync', '', 'aguardando'); status('#st-async', '', 'aguardando'); }
-  else {
-    if (ls >= 25) status('#st-sync', 'bad', 'travou: pessoas desistem');
-    else if (ls >= 3) status('#st-sync', 'warn', 'lenta');
-    else if (sf > 0.01) status('#st-sync', 'bad', done ? 'terminou com erros' : 'se recuperando');
-    else status('#st-sync', 'ok', done ? 'terminou' : 'tranquilo');
-    if (pa > 50) status('#st-async', 'warn', S.t > SIM.LOAD_END ? 'esvaziando a fila' : 'guardando na fila');
-    else status('#st-async', 'ok', done ? 'terminou' : 'tranquilo');
-  }
   charts.resp.update(S, 'resp');
   charts.pend.update(S, 'pend');
 }
@@ -432,112 +383,47 @@ function setupSim() {
     $$('[data-scn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     runSim();
   }));
-  onView($('#pico .sim-grid'), runSim, 0.4);
+  onView($('#pico .charts'), runSim, 0.4);
 }
 
 // ================================================================ resultados (tabela do artigo)
+// Médias da tabela de resultados de artigo/textos.tex. Se a tabela mudar, atualizar aqui.
 const RESULTS = [
-  {
-    id: 'lookup', name: 'Busca de perfil', n: 4,
-    desc: 'Pessoas só abrindo perfis, sem postar nada. É o caso mais simples.',
-    read: 'Aqui o síncrono atende mais pedidos por segundo. Abrir um perfil é leve, então não compensa usar fila.',
-    sync: { rps: [56.2, 27.1], p95: [4.0943, 3.9658], fail: [0, 0], q: null, dr: null },
-    async: { rps: [36.5, 3.5], p95: [4.3495, 0.3326], fail: [0, 0], q: null, dr: null },
-  },
-  {
-    id: 'organic', name: 'Viralização orgânica', n: 4,
-    desc: 'Pessoas comuns postando e compartilhando, sem celebridades.',
-    read: 'Os dois funcionam bem. Cada post vai para poucos feeds, então o síncrono dá conta sozinho. O com fila também vai bem, mas acumula um pouco de trabalho para depois.',
-    sync: { rps: [37.0, 2.0], p95: [2.1473, 0.062], fail: [0.05, 0.06], q: [0, 0], dr: [5, 0] },
-    async: { rps: [20.9, 5.7], p95: [3.584, 1.0668], fail: [0, 0], q: [301, 93], dr: [43, 21] },
-  },
-  {
-    id: 'peak', name: 'Pico de viralização', n: 3,
-    desc: '20 celebridades postam e o conteúdo viraliza em ondas.',
-    read: 'O síncrono trava: atende poucos pedidos e as pessoas esperam quase 30 s. O com fila responde em ~3 s sem erros, mas leva uns 6 minutos para entregar tudo nos feeds.',
-    sync: { rps: [5.2, 0.5], p95: [29.7477, 0.4376], fail: [6.84, 1.69], q: [0, 0], dr: [57, 1] },
-    async: { rps: [21.4, 2.3], p95: [3.1396, 0.6115], fail: [0, 0], q: [618, 39], dr: [386, 16] },
-  },
+  { name: ['Busca', 'de perfil'], rps: [56.2, 36.5], p95: [4.1, 4.3] },
+  { name: ['Viralização', 'orgânica'], rps: [37.0, 20.9], p95: [2.1, 3.6] },
+  { name: ['Pico', 'viral'], rps: [5.2, 21.4], p95: [29.7, 3.1] },
 ];
-// Domínio fixo por métrica em todos os cenários: a troca de aba mostra a inversão real.
-const METRICS = [
-  { k: 'rps', title: 'Pedidos atendidos', unit: 'por segundo · maior é melhor', max: 85, fmt: (v) => fmtNum(v, 1) },
-  { k: 'p95', title: 'Tempo de espera', unit: 'segundos · menor é melhor', max: 32, fmt: (v) => fmtNum(v, 1) },
-  { k: 'fail', title: 'Pedidos com erro', unit: '% · menor é melhor', max: 9, fmt: (v) => fmtNum(v, 2) },
-  { k: 'q', title: 'Trabalho na fila', unit: 'no pior momento', max: 680, fmt: (v) => fmtInt(v) },
-  { k: 'dr', title: 'Tempo para terminar', unit: 'segundos após o fim dos pedidos', max: 420, fmt: (v) => fmtInt(v) },
-];
-let resIdx = 2;
-
-function setupResults() {
-  const tabs = $('#res-tabs');
-  RESULTS.forEach((r, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.role = 'tab'; b.textContent = r.name;
-    b.addEventListener('click', () => { resIdx = i; renderResults(); });
-    tabs.append(b);
-  });
-  const box = $('#res-charts');
-  for (const m of METRICS) {
-    const div = document.createElement('div');
-    div.className = 'metric';
-    div.innerHTML = `<h4>${m.title} <small>${m.unit}</small></h4><svg viewBox="0 0 300 78" data-k="${m.k}"></svg>`;
-    box.append(div);
-    const svg = d3.select(div).select('svg');
-    const x = d3.scaleLinear().domain([0, m.max]).range([78, 250]);
-    ['sync', 'async'].forEach((a, i) => {
-      const g = svg.append('g').attr('class', `r-${a}`).attr('transform', `translate(0,${8 + i * 34})`);
-      g.append('text').attr('class', 'lbl').attr('x', 0).attr('y', 15).text(a === 'sync' ? 'Síncrono' : 'Com fila');
-      g.append('rect').attr('class', `mbar ${a}`).attr('x', x(0)).attr('y', 2).attr('height', 20).attr('width', 0).attr('rx', 2);
-      g.append('line').attr('class', 'err');
-      g.append('text').attr('class', 'val').attr('y', 16);
+function drawResults() {
+  const mk = (sel, k, yMax, fmt, unit, limit) => {
+    const W = 480, H = 300, m = { l: 70, r: 10, t: 26, b: 60 };
+    const svg = d3.select(sel);
+    const x = d3.scaleBand().domain(d3.range(RESULTS.length)).range([m.l, W - m.r]).padding(0.22);
+    const xi = d3.scaleBand().domain([0, 1]).range([0, x.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', (d) => y(d) + 5).attr('text-anchor', 'end').text((d) => fmtInt(d));
+    svg.append('text').attr('class', 'axl').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(unit);
+    if (limit) {
+      svg.append('line').attr('class', 'limit').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(limit)).attr('y2', y(limit));
+      svg.append('text').attr('class', 'limit-label').attr('x', m.l + 6).attr('y', y(limit) - 6).text(`pessoa desiste (${limit} s)`);
+    }
+    const g = svg.append('g').selectAll('g').data(RESULTS).join('g').attr('transform', (_, i) => `translate(${x(i)},0)`);
+    g.selectAll('rect').data((d) => d[k]).join('rect').attr('class', (_, j) => `rbar ${j ? 'async' : 'sync'}`)
+      .attr('x', (_, j) => xi(j)).attr('width', xi.bandwidth()).attr('y', y(0)).attr('height', 0).attr('rx', 2);
+    const vals = g.selectAll('text.val').data((d) => d[k]).join('text').attr('class', 'val').attr('text-anchor', 'middle')
+      .attr('x', (_, j) => xi(j) + xi.bandwidth() / 2).attr('y', (d) => y(d) - 6).attr('opacity', 0).text(fmt);
+    g.each(function (d) {
+      d.name.forEach((t, li) => d3.select(this).append('text').attr('class', 'cat').attr('text-anchor', 'middle')
+        .attr('x', x.bandwidth() / 2).attr('y', H - m.b + 24 + li * 21).text(t));
     });
-    m.x = x; m.svg = svg;
-  }
-  renderResults();
-}
-
-function renderResults() {
-  const R = RESULTS[resIdx];
-  $$('#res-tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === resIdx)));
-  $('#res-desc').textContent = R.desc;
-  $('#res-read').textContent = R.read;
-  $('#res-n').textContent = `${R.n} rodadas por arquitetura.`;
-  for (const m of METRICS) {
-    ['sync', 'async'].forEach((a) => {
-      const g = m.svg.select(`.r-${a}`);
-      const v = R[a][m.k];
-      const x = m.x;
-      const t = d3.transition().duration(650).ease(d3.easeCubicInOut);
-      if (!v) {
-        g.select('rect').transition(t).attr('width', 0);
-        g.select('line').attr('opacity', 0);
-        g.select('.val').attr('class', 'val na').attr('x', x(0) + 4).text('não se aplica');
-        return;
-      }
-      const [mean, sd] = v;
-      const lo = Math.max(0, mean - sd), hi = Math.min(m.max, mean + sd);
-      g.select('rect').transition(t).attr('width', Math.max(1.5, x(mean) - x(0)));
-      g.select('line').attr('opacity', sd ? 1 : 0).transition(t).attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', 12).attr('y2', 12);
-      const label = m.k === 'q' && a === 'sync' ? 'sem fila' : `${m.fmt(mean)}${sd ? ` ± ${m.fmt(sd)}` : ''}`;
-      g.select('.val').attr('class', 'val').transition(t).attr('x', Math.max(x(mean), x(hi)) + 6).text(label);
+    onView(svg.node(), () => {
+      g.selectAll('rect').transition().delay((_, j) => j * 120).duration(800).ease(d3.easeCubicOut)
+        .attr('y', (d) => y(d)).attr('height', (d) => y(0) - y(d));
+      vals.transition().delay(700).duration(300).attr('opacity', 1);
     });
-  }
-}
-
-
-// ================================================================ observabilidade: ilustração do p95
-function drawP95() {
-  const v = [8, 9, 10, 10, 11, 12, 12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 25, 28, 32, 70];
-  const svg = d3.select('#p95'), W = 420, H = 210, B = 24, T = 14;
-  const x = d3.scaleBand().domain(d3.range(v.length)).range([0, W - 60]).padding(0.2);
-  const y = d3.scaleLinear().domain([0, 72]).range([H - B, T]);
-  svg.append('g').selectAll('rect').data(v).join('rect').attr('class', (_, i) => (i === v.length - 1 ? 'slow' : null))
-    .attr('x', (_, i) => x(i)).attr('width', x.bandwidth()).attr('y', (d) => y(d)).attr('height', (d) => y(0) - y(d)).attr('rx', 1.5);
-  svg.append('line').attr('class', 'lim').attr('x1', 0).attr('x2', W - 56).attr('y1', y(32)).attr('y2', y(32));
-  svg.append('text').attr('x', W - 52).attr('y', y(32) + 4).text('p95');
-  svg.append('text').attr('class', 'lo').attr('x', 0).attr('y', H - 6).text('20 requisições, da mais rápida à mais lenta');
-  svg.append('text').attr('class', 'lo').attr('x', x(v.length - 1) + x.bandwidth() / 2).attr('y', y(70) - 6).attr('text-anchor', 'middle').text('5% mais lentas');
+  };
+  mk('#r-rps', 'rps', 60, (v) => fmtNum(v, 1), 'pedidos por segundo');
+  mk('#r-p95', 'p95', 32, (v) => fmtNum(v, 1), 'segundos', 30);
 }
 
 // ================================================================ início
@@ -546,7 +432,5 @@ setupPresent();
 drawCover();
 drawNetwork();
 drawCascade();
-drawBudgets();
-drawP95();
 setupSim();
-setupResults();
+drawResults();

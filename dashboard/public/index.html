@@ -17,9 +17,9 @@
     </a>
     <nav class="nav" aria-label="Seções">
       <a href="#contexto">Contexto</a>
-      <a href="#conceitos">Fundamentos</a>
+      <a href="#cascata">Grafo</a>
+      <a href="#arquiteturas">Arquiteturas</a>
       <a href="#metodo">Método</a>
-      <a href="#rede">Rede</a>
       <a href="#experimento">Experimento</a>
       <a href="#resultados">Resultados</a>
       <a href="#conclusao">Conclusão</a>
@@ -61,143 +61,80 @@
         <div class="head reveal">
           <p class="eyebrow">Contexto</p>
           <h2>Um post viral vira um pico de trabalho no servidor</h2>
-          <p class="lead">Nas redes sociais, um conteúdo se espalha por compartilhamentos sucessivos. Quando ele passa por quem tem muitos seguidores, pedidos, processamento e gravações sobem ao mesmo tempo.</p>
         </div>
         <ol class="chain reveal">
-          <li><b>1</b><span>publicação de uma celebridade</span></li>
+          <li><b>1</b><span>celebridade publica um post</span></li>
           <li><b>5.000</b><span>seguidores recebem o post</span></li>
-          <li><b>5.000</b><span>gravações de feed, uma por seguidor</span></li>
-          <li class="hot"><b>×&nbsp;ondas</b><span>cada compartilhamento repete o ciclo</span></li>
+          <li><b>5.000</b><span>registros que o servidor precisa salvar</span></li>
+          <li class="hot"><b>×&nbsp;ondas</b><span>cada compartilhamento repete tudo</span></li>
         </ol>
-        <p class="takeaway reveal">O tamanho do pico depende de <b>quem</b> publica, isto é, da posição dessa pessoa na rede.</p>
-        <p class="src reveal">Liang (2021); Sepehr e Beigy (2022). Números do exemplo: maior celebridade da rede de teste deste trabalho.</p>
+        <p class="takeaway reveal">O tamanho do pico depende de <b>quem</b> publica.</p>
+        <p class="src reveal">Liang (2021); Sepehr e Beigy (2022).</p>
       </div>
     </section>
 
-    <!-- 1 ─────────────────────────────── problema -->
-    <section class="slide" id="problema" data-title="Problema">
+    <!-- ─────────────────────────────── problema e objetivo -->
+    <section class="slide" id="problema" data-title="Problema e objetivo">
       <div class="wrap narrow">
         <p class="eyebrow reveal">Problema de pesquisa</p>
-        <blockquote class="big-quote reveal">Quando um post viraliza, o servidor da rede social aguenta? E qual jeito de construir esse servidor aguenta melhor?</blockquote>
-        <div class="trio reveal">
-          <div><span class="n">01</span><h3>Grafo</h3><p>A rede social vista como pontos (pessoas) ligados por linhas (quem segue quem). Poucas pessoas têm muitos seguidores.</p></div>
-          <div><span class="n">02</span><h3>Viralização</h3><p>Alguém compartilha, os seguidores veem e compartilham de novo. O post se espalha em ondas.</p></div>
-          <div><span class="n">03</span><h3>Medição</h3><p>Medimos quantos pedidos o servidor atende, quanto tempo demora e quantos dão erro.</p></div>
-        </div>
+        <blockquote class="big-quote reveal">Quando um post viraliza, o servidor da rede social suporta a carga? Que forma de construí-lo resiste melhor?</blockquote>
+        <p class="eyebrow reveal">Objetivo</p>
+        <p class="goal reveal">Comparar duas arquiteturas de servidor completas, submetidas ao mesmo pico de viralização, e medir como cada uma se degrada e se recupera.</p>
       </div>
     </section>
 
-    <!-- ─────────────────────────────── objetivos -->
-    <section class="slide" id="objetivos" data-title="Objetivos">
-      <div class="wrap narrow">
-        <p class="eyebrow reveal">Objetivo geral</p>
-        <p class="big-quote reveal">Comparar duas arquiteturas backend completas, submetidas ao mesmo estímulo de viralização.</p>
-        <p class="eyebrow reveal">Objetivos específicos</p>
-        <ol class="goals reveal">
-          <li>Modelar a rede e as cascatas com conectividade desigual</li>
-          <li>Gerar carga com picos controlados</li>
-          <li>Submeter as duas arquiteturas ao mesmo estímulo</li>
-          <li>Coletar latência, vazão, erros, filas e uso de recursos</li>
-          <li>Comparar saturação, degradação e recuperação após o pico</li>
-        </ol>
-        <p class="takeaway reveal">O estudo não isola cada tecnologia: compara a composição inteira de cada arquitetura.</p>
-      </div>
-    </section>
-
-    <!-- ─────────────────────────────── conceitos -->
-    <section class="slide" id="conceitos" data-title="Grafos e cascatas">
-      <div class="wrap split">
+    <!-- ─────────────────────────────── cascata -->
+    <section class="slide" id="cascata" data-title="Quem posta">
+      <div class="wrap split wide-right">
         <div class="reveal">
-          <p class="eyebrow">Fundamentos · grafos e cascatas</p>
-          <h2>A rede social como grafo</h2>
-          <dl class="defs">
-            <div><dt>Grafo dirigido</dt><dd>Vértices são usuários; uma aresta indica por onde um conteúdo pode chegar a outro usuário.</dd></div>
-            <div><dt>Grau de saída</dt><dd>Quantas conexões partem de um usuário. Aqui, mede o <b>alcance potencial</b> de quem publica, não a influência real.</dd></div>
-            <div><dt>Cascata</dt><dd>O caminho dos compartilhamentos de um post. <b>Profundidade</b>: número de gerações. <b>Largura</b>: ocorrências numa mesma geração.</dd></div>
-            <div><dt>Efeito manada</dt><dd>Tendência de aderir a algo depois de ver outros aderirem. Concentra muitos eventos em pouco tempo.</dd></div>
+          <p class="eyebrow">A rede social como grafo</p>
+          <h2>Quem posta faz diferença</h2>
+          <p class="lead">Cada ponto é uma pessoa; cada linha, quem segue quem. Cada pessoa que recebe o post é mais um registro para o servidor salvar.</p>
+          <div class="btn-row">
+            <button type="button" class="btn primary" data-cascade="hub">Celebridade publica</button>
+            <button type="button" class="btn ghost" data-cascade="leaf">Pessoa comum publica</button>
+          </div>
+          <dl class="counters">
+            <div><dt>Onda</dt><dd id="cc-gen">–</dd></div>
+            <div><dt>Pessoas alcançadas</dt><dd id="cc-reach">–</dd></div>
           </dl>
-          <p class="src">Piva, Ribeiro e Mata (2021); Juul e Ugander (2021); Zareie e Sakellariou (2023).</p>
+          <span hidden id="cc-writes"></span>
         </div>
         <figure class="graph-fig reveal">
-          <svg id="tree" viewBox="0 0 520 360" role="img" aria-label="Exemplo de cascata com quatro gerações">
-            <g class="t-edges">
-              <line x1="60" y1="180" x2="190" y2="70"/><line x1="60" y1="180" x2="190" y2="140"/><line x1="60" y1="180" x2="190" y2="220"/><line x1="60" y1="180" x2="190" y2="290"/>
-              <line x1="190" y1="70" x2="320" y2="45"/><line x1="190" y1="70" x2="320" y2="100"/>
-              <line x1="190" y1="220" x2="320" y2="160"/><line x1="190" y1="220" x2="320" y2="205"/><line x1="190" y1="220" x2="320" y2="250"/><line x1="190" y1="220" x2="320" y2="300"/>
-              <line x1="320" y1="100" x2="450" y2="75"/><line x1="320" y1="100" x2="450" y2="130"/><line x1="320" y1="205" x2="450" y2="210"/>
-            </g>
-            <g class="t-nodes">
-              <circle class="origin" cx="60" cy="180" r="16"/>
-              <circle class="share" cx="190" cy="70" r="10"/><circle class="seen" cx="190" cy="140" r="10"/><circle class="share" cx="190" cy="220" r="10"/><circle class="seen" cx="190" cy="290" r="10"/>
-              <circle class="seen" cx="320" cy="45" r="8"/><circle class="share" cx="320" cy="100" r="8"/><circle class="seen" cx="320" cy="160" r="8"/><circle class="share" cx="320" cy="205" r="8"/><circle class="seen" cx="320" cy="250" r="8"/><circle class="seen" cx="320" cy="300" r="8"/>
-              <circle class="seen" cx="450" cy="75" r="7"/><circle class="seen" cx="450" cy="130" r="7"/><circle class="seen" cx="450" cy="210" r="7"/>
-            </g>
-            <g class="t-lbl">
-              <text x="60" y="18">geração 0</text><text x="190" y="18">1</text><text x="320" y="18">2</text><text x="450" y="18">3</text>
-              <path class="brk" d="M352 40 h8 v265 h-8"/><text class="em" x="368" y="178" text-anchor="start">largura 6</text>
-              <path class="brk" d="M60 335 v8 h390 v-8"/><text class="em" x="255" y="358">profundidade 3</text>
-            </g>
-          </svg>
+          <svg id="cascade" viewBox="0 0 640 520" role="img" aria-label="Grafo de seguidores com animação da cascata"></svg>
           <div class="legend-inline">
-            <span><i class="lg origin"></i>quem publicou</span><span><i class="lg share"></i>compartilhou</span><span><i class="lg seen"></i>recebeu no feed</span>
+            <span><i class="lg origin"></i>quem postou</span><span><i class="lg share"></i>compartilhou</span><span><i class="lg seen"></i>recebeu no feed</span>
           </div>
         </figure>
       </div>
     </section>
 
-    <!-- 4 ─────────────────────────────── arquiteturas -->
-    <section class="slide" id="arquiteturas" data-title="Os dois sistemas">
+    <!-- ─────────────────────────────── arquiteturas -->
+    <section class="slide" id="arquiteturas" data-title="As duas arquiteturas">
       <div class="wrap">
         <div class="head reveal">
-          <p class="eyebrow">Fundamentos · as duas arquiteturas</p>
+          <p class="eyebrow">As duas arquiteturas</p>
           <h2>Dois jeitos de salvar um post</h2>
-          <p class="lead">Os dois recebem os mesmos pedidos e usam o mesmo tamanho de computador. Muda a ordem das coisas: salvar antes de responder, ou responder antes de salvar.</p>
         </div>
         <div class="arch-grid">
           <article class="arch sync reveal">
-            <p class="tag"><i></i>Síncrono</p>
+            <p class="tag"><i></i>Síncrona</p>
             <h3>Salva tudo, depois responde</h3>
             <ol class="flow">
-              <li>Cliente</li><li>Nginx</li><li>Laravel · PHP-FPM</li><li class="hot">MySQL<small>banco de dados: salva o post no feed de cada seguidor</small></li>
+              <li>Laravel</li><li class="hot">MySQL<small>salva para cada seguidor</small></li>
             </ol>
-            <p>Quando responde, está tudo salvo. Mas se o post tem muitos seguidores, a pessoa fica esperando.</p>
-            <div class="budget" data-arch="sync"></div>
+            <p>Resposta só quando tudo está salvo. Post de celebridade = espera longa.</p>
           </article>
           <article class="arch async reveal">
             <p class="tag"><i></i>Com fila</p>
             <h3>Responde na hora, salva depois</h3>
             <ol class="flow">
-              <li>Cliente</li><li>Nginx</li><li>Hyperf · Swoole</li><li class="hot">RabbitMQ<small>fila: guarda o trabalho para depois</small></li><li class="hot">Worker → Neo4j<small>salva aos poucos, em lotes</small></li>
+              <li>Hyperf</li><li class="hot">RabbitMQ<small>fila</small></li><li class="hot">Neo4j<small>salva em lotes</small></li>
             </ol>
-            <p>A pessoa recebe “ok” rapidinho. O feed dos seguidores atualiza alguns segundos (ou minutos) depois.</p>
-            <div class="budget" data-arch="async"></div>
+            <p>Resposta imediata. O feed dos seguidores atualiza um pouco depois.</p>
           </article>
         </div>
-      </div>
-    </section>
-
-    <!-- ─────────────────────────────── observabilidade -->
-    <section class="slide" id="medicao" data-title="Observabilidade">
-      <div class="wrap">
-        <div class="head reveal">
-          <p class="eyebrow">Fundamentos · observabilidade</p>
-          <h2>Como saber o que acontece lá dentro</h2>
-          <p class="lead">Observabilidade é inferir o estado interno do sistema pelos sinais que ele emite: métricas, logs e rastros.</p>
-        </div>
-        <div class="obs reveal">
-          <ul class="mcards">
-            <li><b>Vazão</b><span>requisições atendidas por segundo</span></li>
-            <li><b>Falhas</b><span>% de requisições com erro ou tempo esgotado</span></li>
-            <li class="async"><b>Backlog</b><span>mensagens recebidas e ainda não processadas na fila</span></li>
-            <li class="async"><b>Drenagem</b><span>tempo para esvaziar a fila depois que a carga para</span></li>
-          </ul>
-          <figure class="p95">
-            <svg id="p95" viewBox="0 0 420 210" role="img" aria-label="Ilustração do percentil 95"></svg>
-            <figcaption><b>Latência p95</b>: o tempo que 95% das requisições não ultrapassam. Revela os casos lentos que a média esconde.</figcaption>
-          </figure>
-        </div>
-        <p class="tools reveal"><span>k6</span> gera a carga · <span>Prometheus</span> + <span>cAdvisor</span> coletam · <span>Grafana</span> exibe · <span>OpenTelemetry</span> rastreia</p>
-        <p class="src reveal">Tzanettis et al. (2022).</p>
+        <p class="takeaway reveal">Mesmo computador para as duas: 1,5 CPU e 3 GB de memória.</p>
       </div>
     </section>
 
@@ -209,11 +146,11 @@
           <h2>O que já foi estudado</h2>
         </div>
         <div class="rel reveal">
-          <article><p class="who">Abella, San Miguel e Ramasco (2023)</p><h3>Dinâmica temporal de cascatas</h3><p>Separa quando uma cascata acontece da velocidade com que se propaga.</p><p class="diff">Foca no modelo social, não no backend.</p></article>
-          <article><p class="who">Cabane e Farias (2024)</p><h3>Monolito × orientado a eventos</h3><p>Compara o desempenho de duas versões da mesma aplicação.</p><p class="diff">Carga genérica, sem cascatas nem filas observadas.</p></article>
-          <article><p class="who">Kotiranta, Junkkari e Nummenmaa (2022)</p><h3>Neo4j × MySQL × MariaDB</h3><p>Compara bancos relacionais e de grafos em consultas complexas.</p><p class="diff">Avalia consultas isoladas, não ingestão sob carga.</p></article>
+          <article><p class="who">Abella, San Miguel e Ramasco (2023)</p><h3>Como as cascatas se espalham</h3><p class="diff">Estuda a rede social, não o servidor</p></article>
+          <article><p class="who">Cabane e Farias (2024)</p><h3>Monolito × orientado a eventos</h3><p class="diff">Carga genérica, sem viralização</p></article>
+          <article><p class="who">Kotiranta, Junkkari e Nummenmaa (2022)</p><h3>Neo4j × MySQL × MariaDB</h3><p class="diff">Consultas isoladas, sem pico de carga</p></article>
         </div>
-        <p class="gap reveal"><b>Lacuna:</b> não foi encontrada avaliação que use propriedades topológicas de cascatas sociais como estímulo controlado para comparar uma arquitetura síncrona e outra orientada a eventos.</p>
+        <p class="takeaway reveal">Aqui, a <b>viralização</b> vira a carga de teste para comparar as arquiteturas.</p>
       </div>
     </section>
 
@@ -222,108 +159,60 @@
       <div class="wrap">
         <div class="head reveal">
           <p class="eyebrow">Metodologia</p>
-          <h2>Pesquisa experimental, com medição</h2>
+          <h2>Pesquisa experimental e quantitativa</h2>
         </div>
-        <ul class="chips reveal">
-          <li><b>Quantitativa</b>mede latência, vazão e recursos</li>
-          <li><b>Aplicada</b>serve para avaliar backends reais</li>
-          <li><b>Explicativa</b>busca as causas do comportamento</li>
-          <li><b>Experimental</b>condições controladas de estímulo</li>
-        </ul>
         <ol class="steps reveal">
-          <li><b>Levantamento</b>bibliografia e fundamentação</li>
-          <li><b>Modelagem</b>rede como grafo dirigido e cascatas</li>
-          <li><b>Implementação</b>duas arquiteturas e gerador de carga</li>
-          <li><b>Execução</b>experimentos e coleta de métricas</li>
-          <li><b>Análise</b>comparação e conclusões</li>
+          <li><b>Estudar</b>bibliografia</li>
+          <li><b>Modelar</b>rede como grafo</li>
+          <li><b>Construir</b>as duas arquiteturas</li>
+          <li><b>Testar</b>e medir</li>
+          <li><b>Comparar</b>e concluir</li>
         </ol>
         <p class="src reveal">Gil (2022); Wazlawick (2021).</p>
       </div>
     </section>
 
-    <!-- 2 ─────────────────────────────── rede -->
-    <section class="slide" id="rede" data-title="Rede">
+    <!-- ─────────────────────────────── rede -->
+    <section class="slide" id="rede" data-title="Rede de teste">
       <div class="wrap split">
         <div class="reveal">
-          <p class="eyebrow">Desenvolvimento · a rede de teste</p>
+          <p class="eyebrow">A rede de teste</p>
           <h2 id="net-title">Poucas pessoas concentram os seguidores</h2>
-          <p class="lead">Criamos uma rede com <b id="net-users">10.020</b> pessoas, parecida com uma rede social de verdade. Metade das pessoas tem até <b id="net-median">4</b> seguidores. Já as 20 “celebridades” têm de 2.150 a 5.000.</p>
-          <dl class="facts" id="net-facts"></dl>
+          <p class="lead">Rede fictícia com <b id="net-users">10.020</b> pessoas. A maioria tem até <b id="net-median">4</b> seguidores. As 20 celebridades têm de 2.150 a 5.000.</p>
         </div>
         <figure class="reveal">
-          <svg id="zipf" viewBox="0 0 600 340" role="img" aria-label="Seguidores das 20 celebridades comparados aos usuários comuns"></svg>
-          <figcaption>Cada barra é uma celebridade. A faixa ao lado representa os 10.000 usuários comuns, na mesma escala.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 3 ─────────────────────────────── cascata -->
-    <section class="slide" id="cascata" data-title="Cascata">
-      <div class="wrap split wide-right">
-        <div class="reveal">
-          <p class="eyebrow">Desenvolvimento · como um post se espalha</p>
-          <h2>Quem posta faz diferença</h2>
-          <p class="lead">Clique para alguém postar e veja o post se espalhar. Cada pessoa que recebe o post no feed é mais um registro que o servidor precisa salvar.</p>
-          <div class="btn-row">
-            <button type="button" class="btn primary" data-cascade="hub">Celebridade publica</button>
-            <button type="button" class="btn ghost" data-cascade="leaf">Pessoa comum publica</button>
-          </div>
-          <dl class="counters">
-            <div><dt>Onda</dt><dd id="cc-gen">–</dd></div>
-            <div><dt>Pessoas alcançadas</dt><dd id="cc-reach">–</dd></div>
-            <div><dt>Registros salvos</dt><dd id="cc-writes">–</dd></div>
-          </dl>
-          <p class="note">Rede pequena (260 pessoas), só para ilustrar.</p>
-        </div>
-        <figure class="graph-fig reveal">
-          <svg id="cascade" viewBox="0 0 640 520" role="img" aria-label="Grafo de seguidores com animação da cascata"></svg>
-          <div class="legend-inline">
-            <span><i class="lg origin"></i>quem postou</span><span><i class="lg share"></i>compartilhou</span><span><i class="lg seen"></i>recebeu no feed</span>
-          </div>
+          <svg id="zipf" viewBox="0 0 600 360" role="img" aria-label="Seguidores das 20 celebridades comparados aos usuários comuns"></svg>
         </figure>
       </div>
     </section>
 
     <!-- ─────────────────────────────── experimento -->
-    <section class="slide" id="experimento" data-title="Experimento">
+    <section class="slide" id="experimento" data-title="Como testamos">
       <div class="wrap">
         <div class="head reveal">
-          <p class="eyebrow">Desenvolvimento · experimento</p>
-          <h2>Mesmo estímulo, mesmas regras</h2>
+          <p class="eyebrow">Metodologia · experimento</p>
+          <h2>Como testamos</h2>
         </div>
-        <div class="exp reveal">
-          <table class="tbl">
-            <thead><tr><th>Cenário</th><th>O que os usuários virtuais fazem</th></tr></thead>
-            <tbody>
-              <tr><td>Busca de perfil</td><td>Só abrem perfis. Controle de leitura, sem escrita.</td></tr>
-              <tr><td>Viralização orgânica</td><td>70% leituras e 30% escritas de usuários comuns.</td></tr>
-              <tr><td>Pico de viralização</td><td>Celebridades publicam e as cascatas se espalham em fases: aquecimento, pico, saturação e resfriamento.</td></tr>
-            </tbody>
-          </table>
-          <div>
-            <p class="mini">Cada rodada</p>
-            <ol class="proc">
-              <li>Restaura o banco</li><li>Aquece com leituras</li><li>Aplica a carga (k6)</li><li>Espera a fila esvaziar</li><li>Conta o que foi gravado</li>
-            </ol>
-            <dl class="facts small">
-              <div><dt>CPU / memória, iguais nas duas</dt><dd>1,50 / 3.000 MiB</dd></div>
-              <div><dt>usuários virtuais (moderado / estresse)</dt><dd>20 / 600</dd></div>
-              <div><dt>tempo limite por requisição</dt><dd>30 s</dd></div>
-              <div><dt>repetições por grupo</dt><dd>3 a 4</dd></div>
-            </dl>
-          </div>
+        <ol class="scen reveal">
+          <li><b>Busca de perfil</b><span>só leitura, sem postar</span></li>
+          <li><b>Viralização orgânica</b><span>pessoas comuns postando</span></li>
+          <li class="hot"><b>Pico viral</b><span>20 celebridades postam e o post se espalha</span></li>
+        </ol>
+        <div class="measure reveal">
+          <p class="mini">Medimos</p>
+          <ul class="mlist"><li>pedidos atendidos por segundo</li><li>tempo de espera</li><li>erros</li><li>trabalho acumulado na fila</li></ul>
         </div>
-        <p class="src reveal">Uma arquitetura por vez, na mesma máquina (Intel Core i5-1135G7, 30 GiB). Dados sintéticos, sem usuários reais.</p>
+        <p class="tools reveal"><span>k6</span> simula os usuários · <span>Prometheus</span> e <span>Grafana</span> coletam e exibem · 3 a 4 repetições por cenário</p>
       </div>
     </section>
 
-    <!-- 5 ─────────────────────────────── sob o pico -->
-    <section class="slide" id="pico" data-title="Simulação">
+    <!-- ─────────────────────────────── simulação -->
+    <section class="slide" id="pico" data-title="Intuição">
       <div class="wrap">
         <div class="head row reveal">
           <div>
-            <p class="eyebrow">Ilustração · simulação</p>
-            <h2>O que acontece quando o post viraliza</h2>
+            <p class="eyebrow">Intuição · simulação ilustrativa, não é medição</p>
+            <h2>O que acontece no pico viral</h2>
           </div>
           <div class="sim-controls">
             <div class="seg" role="radiogroup" aria-label="Cenário da simulação">
@@ -333,99 +222,56 @@
             <button type="button" class="btn primary" id="sim-play">▶ Simular</button>
           </div>
         </div>
-        <div class="sim-grid reveal">
-          <div class="lane sync">
-            <div class="lane-top"><p class="tag"><i></i>Síncrono</p><span class="status" id="st-sync">aguardando</span></div>
-            <div class="pipe">
-              <div class="stage"><span>Servidor</span><div class="meter"><i id="m-sync-app"></i></div></div>
-              <div class="arrow"></div>
-              <div class="stage"><span>Banco</span><div class="meter"><i id="m-sync-db"></i></div></div>
-            </div>
-            <dl class="kpis">
-              <div><dt>Tempo de espera</dt><dd id="k-sync-p95">–</dd></div>
-              <div><dt>Pedidos com erro</dt><dd id="k-sync-fail">–</dd></div>
-              <div><dt>Na espera</dt><dd id="k-sync-pend">–</dd></div>
-            </dl>
-          </div>
-          <div class="lane async">
-            <div class="lane-top"><p class="tag"><i></i>Com fila</p><span class="status" id="st-async">aguardando</span></div>
-            <div class="pipe">
-              <div class="stage"><span>Servidor</span><div class="meter"><i id="m-async-app"></i></div></div>
-              <div class="arrow"></div>
-              <div class="stage"><span>Fila</span><div class="meter"><i id="m-async-q"></i></div></div>
-              <div class="arrow"></div>
-              <div class="stage"><span>Banco</span><div class="meter"><i id="m-async-db"></i></div></div>
-            </div>
-            <dl class="kpis">
-              <div><dt>Tempo de espera</dt><dd id="k-async-p95">–</dd></div>
-              <div><dt>Pedidos com erro</dt><dd id="k-async-fail">–</dd></div>
-              <div><dt>Na fila</dt><dd id="k-async-pend">–</dd></div>
-            </dl>
-          </div>
-        </div>
+        <div class="legend-big reveal"><span class="s"><i></i>Síncrona</span><span class="a"><i></i>Com fila</span><span class="z"><i></i>período em que chegam pedidos</span></div>
         <div class="charts reveal">
-          <figure><figcaption>Quanto tempo as pessoas esperam</figcaption><svg id="ch-resp" viewBox="0 0 560 220"></svg></figure>
-          <figure><figcaption>Trabalho acumulado</figcaption><svg id="ch-pend" viewBox="0 0 560 220"></svg></figure>
+          <figure><figcaption>Quanto tempo cada pessoa espera</figcaption><svg id="ch-resp" viewBox="0 0 480 260"></svg></figure>
+          <figure><figcaption>Posts aguardando para serem salvos</figcaption><svg id="ch-pend" viewBox="0 0 480 260"></svg></figure>
         </div>
-        <p class="note reveal">Simulação simplificada, só para ilustrar (10× mais rápida). Os números reais estão na próxima seção.</p>
       </div>
     </section>
 
-    <!-- 6 ─────────────────────────────── resultados -->
+    <!-- ─────────────────────────────── resultados -->
     <section class="slide" id="resultados" data-title="Resultados">
       <div class="wrap">
-        <div class="head row reveal">
-          <div>
-            <p class="eyebrow">Resultados</p>
-            <h2>O que medimos nos testes</h2>
-          </div>
-          <div class="seg" id="res-tabs" role="tablist" aria-label="Cenário"></div>
+        <div class="head reveal">
+          <p class="eyebrow">Resultados medidos</p>
+          <h2>As posições se invertem no pico</h2>
         </div>
-        <div class="res-body reveal">
-          <div class="res-text">
-            <p class="res-desc" id="res-desc"></p>
-            <p class="res-read" id="res-read"></p>
-            <p class="note" id="res-n"></p>
-          </div>
-          <div class="res-charts" id="res-charts"></div>
+        <div class="legend-big reveal"><span class="s"><i></i>Síncrona</span><span class="a"><i></i>Com fila</span></div>
+        <div class="charts res reveal">
+          <figure><figcaption>Pedidos atendidos por segundo <small>maior é melhor</small></figcaption><svg id="r-rps" viewBox="0 0 480 300"></svg></figure>
+          <figure><figcaption>Tempo de espera <small>menor é melhor</small></figcaption><svg id="r-p95" viewBox="0 0 480 300"></svg></figure>
         </div>
-        <p class="note reveal">Valor médio dos testes (± quanto variou entre eles). Fonte: artigo do TCC. Testes individuais no <a href="/lab#comparacao">Laboratório</a>.</p>
+        <p class="src reveal">Média das rodadas. Tempo de espera: 95% dos pedidos esperam até esse valor. Fonte: artigo do TCC.</p>
       </div>
     </section>
 
-    <!-- ─────────────────────────────── síntese -->
-    <section class="slide" id="sintese" data-title="Síntese">
+    <!-- ─────────────────────────────── pico em números -->
+    <section class="slide" id="numeros" data-title="Pico em números">
       <div class="wrap">
         <div class="head reveal">
-          <p class="eyebrow">Resultados · síntese</p>
-          <h2>As posições se invertem com a topologia da carga</h2>
+          <p class="eyebrow">Resultados medidos · pico viral</p>
+          <h2>O preço de cada escolha</h2>
         </div>
-        <table class="tbl sum reveal">
-          <thead><tr><th>Cenário</th><th></th><th>Vazão (req/s)</th><th>p95</th><th>Falhas</th><th>Pico da fila</th><th>Drenagem</th></tr></thead>
-          <tbody>
-            <tr><td rowspan="2">Busca de perfil</td><td class="s">Síncrono</td><td class="win">56,2</td><td>4,1 s</td><td>0%</td><td>–</td><td>–</td></tr>
-            <tr><td class="a">Com fila</td><td>36,5</td><td>4,3 s</td><td>0%</td><td>–</td><td>–</td></tr>
-            <tr><td rowspan="2">Viralização orgânica</td><td class="s">Síncrono</td><td class="win">37,0</td><td class="win">2,1 s</td><td>0,05%</td><td>0</td><td>5 s</td></tr>
-            <tr><td class="a">Com fila</td><td>20,9</td><td>3,6 s</td><td>0%</td><td>301</td><td>43 s</td></tr>
-            <tr><td rowspan="2">Pico de viralização</td><td class="s">Síncrono</td><td class="bad">5,2</td><td class="bad">29,7 s</td><td class="bad">6,84%</td><td>0</td><td>57 s</td></tr>
-            <tr><td class="a">Com fila</td><td class="win">21,4</td><td class="win">3,1 s</td><td class="win">0%</td><td>618</td><td>386 s</td></tr>
-          </tbody>
-        </table>
-        <p class="takeaway reveal">No pico, o com fila gravou de 8 a 9 vezes mais entradas de feed (≈ 630–710 mil contra ≈ 77 mil), ao custo de ~6 min de atraso.</p>
-        <p class="src reveal">Médias das rodadas. Falhas não são idênticas nos dois: no síncrono, tempo esgotado; no com fila, consultas ao Neo4j acima de 10 s recusadas.</p>
+        <div class="vs reveal">
+          <div class="vs-h"></div><div class="vs-h s">Síncrona</div><div class="vs-h a">Com fila</div>
+          <div class="vs-k">Pedidos com erro</div><div class="vs-v bad">6,8%</div><div class="vs-v good">0%</div>
+          <div class="vs-k">Posts entregues nos feeds</div><div class="vs-v">≈ 77 mil</div><div class="vs-v good">≈ 630–710 mil</div>
+          <div class="vs-k">Tempo para terminar depois do pico</div><div class="vs-v good">≈ 1 min</div><div class="vs-v bad">≈ 6 min</div>
+        </div>
+        <p class="takeaway reveal">Com fila, ninguém fica sem resposta, mas o feed demora mais para ficar completo.</p>
       </div>
     </section>
 
-    <!-- 7 ─────────────────────────────── conclusão -->
+    <!-- ─────────────────────────────── conclusão -->
     <section class="slide closing" id="conclusao" data-title="Conclusão">
       <div class="wrap narrow">
         <p class="eyebrow reveal">Conclusão</p>
-        <p class="big-quote reveal">Nenhum dos dois é melhor sempre. Depende de quem está postando.</p>
+        <p class="big-quote reveal">Nenhuma é melhor sempre. Depende de quem está postando.</p>
         <div class="two-col reveal">
-          <div class="pane sync"><h3>Pessoas comuns postando</h3><p>Pouca gente recebe cada post. O sistema síncrono, mais simples, dá conta.</p></div>
-          <div class="pane async"><h3>Celebridades viralizando</h3><p>Milhares recebem cada post. O sistema com fila segue funcionando, só que o feed demora um pouco para atualizar.</p></div>
+          <div class="pane sync"><h3>Pessoas comuns</h3><p>Poucos recebem cada post. A síncrona, mais simples, dá conta.</p></div>
+          <div class="pane async"><h3>Celebridades</h3><p>Milhares recebem cada post. A com fila segue de pé; o feed só atrasa.</p></div>
         </div>
-        <p class="takeaway reveal">Resposta à pergunta: o desempenho não depende só das ferramentas, mas de como a arquitetura reage à topologia da rede, sobretudo ao grau de saída de quem inicia a publicação.</p>
       </div>
     </section>
 
@@ -438,16 +284,14 @@
         </div>
         <div class="two-col reveal">
           <div class="pane"><h3>Limitações</h3><ul class="plain">
-            <li>Tudo rodou num único computador, com teto de 1,50 CPU.</li>
-            <li>Rede de porte reduzido e rodadas curtas (40 a 66 s).</li>
-            <li>Mesmo total de recursos, mas divisão interna diferente.</li>
-            <li>“Pronto” não significa o mesmo: síncrono já gravou; com fila só recebeu.</li>
+            <li>Um único computador</li>
+            <li>Rede pequena e testes curtos</li>
+            <li>“Pronto” significa coisas diferentes nas duas</li>
           </ul></div>
-          <div class="pane"><h3>Trabalhos futuros</h3><ul class="plain">
-            <li>Feed híbrido: grava antes para comuns, busca sob demanda para celebridades.</li>
-            <li>Escalar os workers conforme o tamanho da fila.</li>
-            <li>Repetir em servidores distribuídos na nuvem, com rodadas mais longas.</li>
-            <li>Rastreamento distribuído separado das medições de desempenho.</li>
+          <div class="pane"><h3>Futuros</h3><ul class="plain">
+            <li>Feed híbrido: cada caso no seu jeito</li>
+            <li>Mais workers quando a fila cresce</li>
+            <li>Repetir na nuvem, com testes longos</li>
           </ul></div>
         </div>
       </div>
