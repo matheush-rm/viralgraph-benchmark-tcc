@@ -10,7 +10,7 @@ node dashboard/server.mjs        # http://127.0.0.1:8765  (PORT=… para trocar)
 
 | Rota | Arquivos | Para quê |
 | --- | --- | --- |
-| `/` | `public/index.html`, `site.js`, `site.css` | Apresentação do TCC (18 seções, 20 páginas no PDF, ~17 min), rolando por seções: contexto, problema, objetivos, fundamentos (grafos, arquiteturas, observabilidade), trabalhos relacionados, metodologia, rede de teste, propagação de um post, experimento, simulação, resultados, síntese, conclusão, limitações. Roteiro de fala em [`roteiro-apresentacao.md`](roteiro-apresentacao.md). Botão **Apresentar** abre modo tela cheia (setas/espaço navegam, Esc sai). |
+| `/` | `public/index.html`, `site.js`, `site.css` | Apresentação do TCC (15 seções, ~15 min, para público leigo): contexto, problema e objetivo, quem posta (grafo), arquiteturas, trabalhos relacionados, metodologia, rede de teste, como testamos, simulação, resultados, pico em números, conclusão, limitações. No modo apresentação a fonte escala com a largura da tela. Roteiro de fala em [`roteiro-apresentacao.md`](roteiro-apresentacao.md). Botão **Apresentar** abre modo tela cheia (setas/espaço navegam, Esc sai). |
 | `/lab` | `public/lab.html`, `lab.js`, `styles.css` | Laboratório: executar testes e comparar execuções salvas. |
 
 O site usa D3 7.9.0 via CDN (cdnjs) para os gráficos. Sem internet, os gráficos não aparecem; o laboratório não depende do D3.
@@ -19,11 +19,11 @@ Dados do site:
 
 - Rede: `GET /api/dataset` (manifesto do dataset); sem o servidor, usa valores fixos do artigo.
 - Propagação do post e simulação: modelos ilustrativos no navegador, com semente fixa. **Não são medições.**
-- Resultados: média ± desvio-padrão copiados da tabela de resultados de `artigo/textos.tex`. Se a tabela do artigo mudar, atualizar `RESULTS` em `public/site.js`.
+- Resultados: médias copiadas da tabela de resultados de `artigo/textos.tex`. Se a tabela do artigo mudar, atualizar `RESULTS` em `public/site.js` e o slide "pico em números" em `public/index.html`.
 
 ## PDF do site
 
-`dashboard/site-tcc.pdf` é uma versão estática do site, uma página por seção (o script percorre todos os `.slide` na ordem do HTML). Nele, botões, abas e textos de "clique" são removidos, a propagação do post aparece como comparação celebridade × pessoa comum e a simulação mostra só os gráficos finais com explicação. Para gerar de novo, com o servidor rodando:
+`dashboard/site-tcc.pdf` é uma versão estática do site, uma página por seção (o script percorre todos os `.slide` na ordem do HTML). Nele, botões são removidos, a propagação do post aparece como comparação celebridade × pessoa comum e a simulação mostra os gráficos finais. Para gerar de novo, com o servidor rodando:
 
 ```bash
 node --experimental-websocket dashboard/scripts/site-pdf.mjs   # [saida.pdf]; SITE_URL=… para outro endereço
