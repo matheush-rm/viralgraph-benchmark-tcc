@@ -338,6 +338,7 @@ body.present .note { display: none; }
 .charts.res .rbar.sync { fill: var(--sync); } .charts.res .rbar.async { fill: var(--async); }
 .charts.res .grid line { stroke: var(--rule); }
 .charts.res .val { font-weight: 700; fill: var(--ink); font-size: 19px; }
+.charts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .charts.res .cat { font-weight: 600; fill: var(--ink); font-size: 18px; }
 .vs { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
 .vs-k, .vs-v { display: flex; align-items: center; }

@@ -87,7 +87,7 @@
     <section class="slide" id="cascata" data-title="Quem posta">
       <div class="wrap split wide-right">
         <div class="reveal">
-          <p class="eyebrow">A rede social como grafo</p>
+          <p class="eyebrow">A rede social como grafo · ilustração</p>
           <h2>Quem posta faz diferença</h2>
           <p class="lead">Cada ponto é uma pessoa; cada linha, quem segue quem. Cada pessoa que recebe o post é mais um registro para o servidor salvar.</p>
           <div class="btn-row">
@@ -134,7 +134,7 @@
             <p>Resposta imediata. O feed dos seguidores atualiza um pouco depois.</p>
           </article>
         </div>
-        <p class="takeaway reveal">Mesmo computador para as duas: 1,5 CPU e 3 GB de memória.</p>
+        <p class="takeaway reveal">Mesmo computador para as duas: 1,5 CPU e ≈ 3 GB de memória.</p>
       </div>
     </section>
 
@@ -178,7 +178,7 @@
         <div class="reveal">
           <p class="eyebrow">A rede de teste</p>
           <h2 id="net-title">Poucas pessoas concentram os seguidores</h2>
-          <p class="lead">Rede fictícia com <b id="net-users">10.020</b> pessoas. A maioria tem até <b id="net-median">4</b> seguidores. As 20 celebridades têm de 2.150 a 5.000.</p>
+          <p class="lead">Rede fictícia com <b id="net-users">10.020</b> pessoas. A maioria tem poucos seguidores, de 1 a 30. As 20 celebridades têm de 2.150 a 5.000.</p>
         </div>
         <figure class="reveal">
           <svg id="zipf" viewBox="0 0 600 360" role="img" aria-label="Seguidores das 20 celebridades comparados aos usuários comuns"></svg>
@@ -196,37 +196,13 @@
         <ol class="scen reveal">
           <li><b>Busca de perfil</b><span>só leitura, sem postar</span></li>
           <li><b>Viralização orgânica</b><span>pessoas comuns postando</span></li>
-          <li class="hot"><b>Pico viral</b><span>20 celebridades postam e o post se espalha</span></li>
+          <li class="hot"><b>Pico viral</b><span>Celebridades postam e o post se espalha</span></li>
         </ol>
         <div class="measure reveal">
           <p class="mini">Medimos</p>
           <ul class="mlist"><li>pedidos atendidos por segundo</li><li>tempo de espera</li><li>erros</li><li>trabalho acumulado na fila</li></ul>
         </div>
         <p class="tools reveal"><span>k6</span> simula os usuários · <span>Prometheus</span> e <span>Grafana</span> coletam e exibem · 3 a 4 repetições por cenário</p>
-      </div>
-    </section>
-
-    <!-- ─────────────────────────────── simulação -->
-    <section class="slide" id="pico" data-title="Intuição">
-      <div class="wrap">
-        <div class="head row reveal">
-          <div>
-            <p class="eyebrow">Intuição · simulação ilustrativa, não é medição</p>
-            <h2>O que acontece no pico viral</h2>
-          </div>
-          <div class="sim-controls">
-            <div class="seg" role="radiogroup" aria-label="Cenário da simulação">
-              <button type="button" data-scn="organic" aria-pressed="false">Orgânico</button>
-              <button type="button" data-scn="peak" aria-pressed="true">Pico viral</button>
-            </div>
-            <button type="button" class="btn primary" id="sim-play">▶ Simular</button>
-          </div>
-        </div>
-        <div class="legend-big reveal"><span class="s"><i></i>Síncrona</span><span class="a"><i></i>Com fila</span><span class="z"><i></i>período em que chegam pedidos</span></div>
-        <div class="charts reveal">
-          <figure><figcaption>Quanto tempo cada pessoa espera</figcaption><svg id="ch-resp" viewBox="0 0 480 260"></svg></figure>
-          <figure><figcaption>Posts aguardando para serem salvos</figcaption><svg id="ch-pend" viewBox="0 0 480 260"></svg></figure>
-        </div>
       </div>
     </section>
 
@@ -239,10 +215,10 @@
         </div>
         <div class="legend-big reveal"><span class="s"><i></i>Síncrona</span><span class="a"><i></i>Com fila</span></div>
         <div class="charts res reveal">
-          <figure><figcaption>Pedidos atendidos por segundo <small>maior é melhor</small></figcaption><svg id="r-rps" viewBox="0 0 480 300"></svg></figure>
-          <figure><figcaption>Tempo de espera <small>menor é melhor</small></figcaption><svg id="r-p95" viewBox="0 0 480 300"></svg></figure>
+          <figure><figcaption>Pedidos atendidos por segundo</figcaption><svg id="r-rps" viewBox="0 0 480 300"></svg></figure>
+          <figure><figcaption>Folga antes de a pessoa desistir</figcaption><svg id="r-p95" viewBox="0 0 480 300"></svg></figure>
         </div>
-        <p class="src reveal">Média das rodadas. Tempo de espera: 95% dos pedidos esperam até esse valor. Fonte: artigo do TCC.</p>
+        <p class="src reveal">Média das rodadas medidas. Folga = 30 s − tempo de espera em que 95% dos pedidos são atendidos. Fonte: artigo do TCC.</p>
       </div>
     </section>
 

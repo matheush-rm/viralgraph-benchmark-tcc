@@ -131,7 +131,6 @@ async function drawNetwork() {
   const common = ds?.distribution?.common_followers ?? { min: 1, max: 30, median: 4 };
   const c = ds?.counts;
   if (c?.usuarios) $('#net-users').textContent = fmtInt(c.usuarios);
-  $('#net-median').textContent = fmtInt(common.median);
   if (c?.relacoes_seguir) $('#net-title').textContent = `20 pessoas têm ${fmtInt((d3.sum(celebs) / c.relacoes_seguir) * 100)}% de todos os seguidores`;
 
   const W = 600, H = 360, L = 84, B = 34, T = 22, tailW = 130;
@@ -316,10 +315,11 @@ function p95(list, t) {
 
 function setupCharts() {
   const mk = (sel, yMax, fmtY, yLabel, limit) => {
-    const W = 480, H = 260, m = { l: 80, r: 12, t: 10, b: 50 };
+    const W = 480, H = 300, m = { l: 80, r: 12, t: 10, b: 60 };
     const svg = d3.select(sel);
     const x = d3.scaleLinear().domain([0, SIM.END]).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t]);
+    // eixo invertido: 0 no topo, para "mais alto é melhor" valer em todos os gráficos do slide
+    const y = d3.scaleLinear().domain([0, yMax]).range([m.t, H - m.b]);
     svg.append('rect').attr('class', 'load-zone').attr('x', x(0)).attr('width', x(SIM.LOAD_END) - x(0)).attr('y', m.t).attr('height', H - m.b - m.t);
     svg.append('text').attr('class', 'axl').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('tempo desde o início do teste');
     svg.append('text').attr('class', 'axl').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(yLabel);
@@ -346,21 +346,19 @@ function setupCharts() {
       reset() { if (!limit) { y.domain([0, yMax]); axisY(); } ps.attr('d', null); pa.attr('d', null); },
     };
   };
-  charts = { resp: mk('#ch-resp', 32, (d) => `${d} s`, 'espera', 30), pend: mk('#ch-pend', 100, (d) => fmtInt(d), 'posts na espera') };
+  charts = { pend: mk('#ch-pend', 100, (d) => fmtInt(d), 'posts na espera') };
 }
 
 function renderSim(S) {
-  charts.resp.update(S, 'resp');
   charts.pend.update(S, 'pend');
 }
 
 function runSim() {
   simTimer?.stop();
-  charts.resp.reset(); charts.pend.reset();
+  charts.pend.reset();
   const S = newState(99);
   let nextSample = 0;
   renderSim(S);
-  $('#sim-play').textContent = '↺ Reiniciar';
   simTimer = d3.timer((elapsed) => {
     const target = Math.min(SIM.END, (elapsed / 1000) * SIM.SPEED);
     while (S.t < target) {
@@ -377,39 +375,31 @@ function runSim() {
 
 function setupSim() {
   setupCharts();
-  $('#sim-play').addEventListener('click', runSim);
-  $$('[data-scn]').forEach((b) => b.addEventListener('click', () => {
-    scn = b.dataset.scn;
-    $$('[data-scn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    runSim();
-  }));
-  onView($('#pico .charts'), runSim, 0.4);
+  onView($('#ch-pend'), runSim, 0.4);
 }
 
 // ================================================================ resultados (tabela do artigo)
 // Médias da tabela de resultados de artigo/textos.tex. Se a tabela mudar, atualizar aqui.
 const RESULTS = [
-  { name: ['Busca', 'de perfil'], rps: [56.2, 36.5], p95: [4.1, 4.3] },
-  { name: ['Viralização', 'orgânica'], rps: [37.0, 20.9], p95: [2.1, 3.6] },
-  { name: ['Pico', 'viral'], rps: [5.2, 21.4], p95: [29.7, 3.1] },
+  { name: ['Busca', 'de perfil'], rps: [56.2, 36.5], p95: [4.1, 4.3], ok: [100, 100] },
+  { name: ['Viralização', 'orgânica'], rps: [37.0, 20.9], p95: [2.1, 3.6], ok: [99.95, 100] },
+  { name: ['Pico', 'viral'], rps: [5.2, 21.4], p95: [29.7, 3.1], ok: [93.16, 100] },
 ];
+// folga até a desistência (30 s): transforma p95 em "mais alto é melhor"
+RESULTS.forEach((d) => { d.slack = d.p95.map((v) => +(30 - v).toFixed(1)); });
 function drawResults() {
-  const mk = (sel, k, yMax, fmt, unit, limit) => {
+  const mk = (sel, k, yMax, fmt, unit, yMin = 0) => {
     const W = 480, H = 300, m = { l: 70, r: 10, t: 26, b: 60 };
     const svg = d3.select(sel);
     const x = d3.scaleBand().domain(d3.range(RESULTS.length)).range([m.l, W - m.r]).padding(0.22);
     const xi = d3.scaleBand().domain([0, 1]).range([0, x.bandwidth()]).padding(0.08);
-    const y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t]);
+    const y = d3.scaleLinear().domain([yMin, yMax]).range([H - m.b, m.t]);
     svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
     svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', (d) => y(d) + 5).attr('text-anchor', 'end').text((d) => fmtInt(d));
     svg.append('text').attr('class', 'axl').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(unit);
-    if (limit) {
-      svg.append('line').attr('class', 'limit').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(limit)).attr('y2', y(limit));
-      svg.append('text').attr('class', 'limit-label').attr('x', m.l + 6).attr('y', y(limit) - 6).text(`pessoa desiste (${limit} s)`);
-    }
     const g = svg.append('g').selectAll('g').data(RESULTS).join('g').attr('transform', (_, i) => `translate(${x(i)},0)`);
     g.selectAll('rect').data((d) => d[k]).join('rect').attr('class', (_, j) => `rbar ${j ? 'async' : 'sync'}`)
-      .attr('x', (_, j) => xi(j)).attr('width', xi.bandwidth()).attr('y', y(0)).attr('height', 0).attr('rx', 2);
+      .attr('x', (_, j) => xi(j)).attr('width', xi.bandwidth()).attr('y', y(yMin)).attr('height', 0).attr('rx', 2);
     const vals = g.selectAll('text.val').data((d) => d[k]).join('text').attr('class', 'val').attr('text-anchor', 'middle')
       .attr('x', (_, j) => xi(j) + xi.bandwidth() / 2).attr('y', (d) => y(d) - 6).attr('opacity', 0).text(fmt);
     g.each(function (d) {
@@ -418,12 +408,12 @@ function drawResults() {
     });
     onView(svg.node(), () => {
       g.selectAll('rect').transition().delay((_, j) => j * 120).duration(800).ease(d3.easeCubicOut)
-        .attr('y', (d) => y(d)).attr('height', (d) => y(0) - y(d));
+        .attr('y', (d) => y(d)).attr('height', (d) => y(yMin) - y(d));
       vals.transition().delay(700).duration(300).attr('opacity', 1);
     });
   };
   mk('#r-rps', 'rps', 60, (v) => fmtNum(v, 1), 'pedidos por segundo');
-  mk('#r-p95', 'p95', 32, (v) => fmtNum(v, 1), 'segundos', 30);
+  mk('#r-p95', 'slack', 30, (v) => fmtNum(v, 1), 'segundos de folga');
 }
 
 // ================================================================ início
@@ -432,5 +422,4 @@ setupPresent();
 drawCover();
 drawNetwork();
 drawCascade();
-setupSim();
 drawResults();
