@@ -206,19 +206,35 @@
       </div>
     </section>
 
+    <!-- ─────────────────────────────── demo em vídeo -->
+    <section class="slide" id="demo" data-title="Testes em execução">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="eyebrow">Metodologia · demonstração</p>
+          <h2>Testes em execução</h2>
+        </div>
+        <figure class="demo reveal">
+          <video controls preload="metadata" playsinline>
+            <source src="video/testes.mp4" type="video/mp4">
+          </video>
+          <figcaption>k6 gerando carga nas duas arquiteturas, com Grafana exibindo as métricas em tempo real.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- ─────────────────────────────── resultados -->
     <section class="slide" id="resultados" data-title="Resultados">
       <div class="wrap">
         <div class="head reveal">
           <p class="eyebrow">Resultados medidos</p>
-          <h2>As posições se invertem no pico</h2>
+          <h2>Vazão e tempo de resposta por cenário de carga</h2>
         </div>
         <div class="legend-big reveal"><span class="s"><i></i>Síncrona</span><span class="a"><i></i>Com fila</span></div>
         <div class="charts res reveal">
           <figure><figcaption>Pedidos atendidos por segundo</figcaption><svg id="r-rps" viewBox="0 0 480 300"></svg></figure>
-          <figure><figcaption>Folga antes de a pessoa desistir</figcaption><svg id="r-p95" viewBox="0 0 480 300"></svg></figure>
+          <figure><figcaption>Folga até o tempo sem resposta (30 s)</figcaption><svg id="r-p95" viewBox="0 0 480 300"></svg></figure>
         </div>
-        <p class="src reveal">Média das rodadas medidas. Folga = 30 s − tempo de espera em que 95% dos pedidos são atendidos. Fonte: artigo do TCC.</p>
+        <p class="src reveal">Média das rodadas medidas. A folga mostra quantos segundos ainda sobravam até o tempo sem resposta de 30 s, quando o pedido é abandonado, medida no tempo em que 95% dos pedidos já tinham sido respondidos. Quanto maior a folga, melhor.</p>
       </div>
     </section>
 
@@ -255,19 +271,19 @@
     <section class="slide" id="limites" data-title="Limitações e futuros">
       <div class="wrap">
         <div class="head reveal">
-          <p class="eyebrow">Limitações e trabalhos futuros</p>
-          <h2>Até onde os resultados valem</h2>
+          <p class="eyebrow">Escopo do estudo</p>
+          <h2>Limitações e trabalhos futuros</h2>
         </div>
         <div class="two-col reveal">
           <div class="pane"><h3>Limitações</h3><ul class="plain">
             <li>Um único computador</li>
-            <li>Rede pequena e testes curtos</li>
-            <li>“Pronto” significa coisas diferentes nas duas</li>
+            <li>Rede social sintética e testes curtos</li>
+            <li>Compara arquiteturas inteiras, não cada tecnologia isolada</li>
           </ul></div>
           <div class="pane"><h3>Futuros</h3><ul class="plain">
-            <li>Feed híbrido: cada caso no seu jeito</li>
-            <li>Mais workers quando a fila cresce</li>
-            <li>Repetir na nuvem, com testes longos</li>
+            <li>Feed híbrido: fila só para posts de celebridades</li>
+            <li>Escalar workers automaticamente pelo tamanho da fila</li>
+            <li>Testes longos, com redes maiores e tráfego real</li>
           </ul></div>
         </div>
       </div>

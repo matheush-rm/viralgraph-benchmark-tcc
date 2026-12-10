@@ -379,3 +379,8 @@ html.present .charts svg { max-height: 54vh; }
 .steps li::before { content: counter(s); position: absolute; top: -1.2rem; left: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--brand); color: #fff; font: 600 1rem/2.2rem var(--font); text-align: center; }
 .steps b { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); }
 @media (max-width: 900px) { .rel, .steps { grid-template-columns: 1fr; gap: 1.25rem; } }
+
+/* demo em vídeo */
+.demo { margin-top: 1.2rem; }
+.demo video { display: block; width: 100%; max-height: 62vh; border-radius: 12px; border: 1px solid var(--rule); background: #000; }
+html.present .demo video { max-height: 68vh; }

@@ -83,6 +83,8 @@ function setupPresent() {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) present(false); });
   document.addEventListener('keydown', (e) => {
     if (!document.body.classList.contains('present')) return;
+    const v = e.target.closest?.('video') || (current === slides.indexOf($('#demo')) ? $('#demo video') : null);
+    if (v && e.key === ' ') { e.preventDefault(); v.paused ? v.play() : v.pause(); return; }
     if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
     else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
     else if (e.key === 'Escape') present(false);
