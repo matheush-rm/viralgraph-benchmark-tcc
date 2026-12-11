@@ -401,3 +401,48 @@
 - **Data de acesso:** 15 nov. 2026.
 - **Fundamenta:** ingestão nativa de OTLP (gRPC 4317 e HTTP 4318) habilitada por `COLLECTOR_OTLP_ENABLED=true` e visualização dos traces na UI (16686); adotado como backend de rastreamento fora do orçamento de recursos das arquiteturas.
 - **Status:** consultada para implementação técnica; não citada no artigo. Ano da documentação não verificado; avaliar o critério temporal antes de uso acadêmico.
+
+### Diestel (2024)
+
+- **Título:** *Graph Theory*, 6. ed.
+- **Autor:** Reinhard Diestel.
+- **Ano e publicação:** 2024; livro acadêmico, Springer (Berlin), série Graduate Texts in Mathematics, v. 173.
+- **DOI:** [10.1007/978-3-662-70107-2](https://doi.org/10.1007/978-3-662-70107-2).
+- **Data de acesso:** 11 dez. 2026 (metadados conferidos na página da Springer).
+- **Fundamenta:** definição formal de grafo como par de conjuntos de vértices e arestas (Seção 2.1).
+- **Status:** citada no artigo.
+
+### Cormen et al. (2022)
+
+- **Título:** *Introduction to Algorithms*, 4. ed.
+- **Autores:** Thomas H. Cormen; Charles E. Leiserson; Ronald L. Rivest; Clifford Stein.
+- **Ano e publicação:** 2022; livro acadêmico, The MIT Press (Cambridge, MA). ISBN 978-0-262-04630-5.
+- **Data de acesso:** 11 dez. 2026 (metadados conferidos no WorldCat).
+- **Fundamenta:** grafos dirigidos como pares ordenados e definição de grau de saída (Seção 2.1).
+- **Status:** citada no artigo.
+
+### Van Steen e Tanenbaum (2023)
+
+- **Título:** *Distributed Systems*, 4. ed.
+- **Autores:** Maarten van Steen; Andrew S. Tanenbaum.
+- **Ano e publicação:** 2023; livro acadêmico publicado pelos autores (distributed-systems.net). ISBN 978-90-815406-3-6.
+- **URL:** https://www.distributed-systems.net/ .
+- **Data de acesso:** 11 dez. 2026.
+- **Fundamenta:** definição de sistema distribuído, falhas independentes e ausência de relógio global, comunicação síncrona e assíncrona orientada a mensagens, consistência eventual (Seção 2.3).
+- **Status:** citada no artigo.
+
+### Hyperf (2026)
+
+- **Título:** *Hyperf: a coroutine framework that focuses on hyperspeed and flexibility* (README oficial).
+- **Autor institucional:** Hyperf.
+- **Ano e tipo:** 2026; documentação oficial no repositório do projeto.
+- **URL:** https://github.com/hyperf/hyperf .
+- **Data de acesso:** 11 dez. 2026.
+- **Fundamenta:** Hyperf como framework PHP de alto desempenho baseado em corrotinas (Swoole/Swow), com clientes compatíveis para AMQP (Seção 4.3).
+- **Status:** citada no artigo.
+
+### Atualizações de uso (11 dez. 2026)
+
+- **Abella, San Miguel e Ramasco (2023):** resultado acrescentado na Seção 3 (envelhecimento não altera a condição de cascata, mas desacelera a propagação), conferido no resumo em arXiv 2209.05990.
+- **Cabane e Farias (2024):** resultado acrescentado nas Seções 3 e 6.4 (versão monolítica com menor consumo de recursos e menor tempo de resposta), conferido no resumo na página do autor (kleinnerfarias.github.io).
+- **Kotiranta, Junkkari e Nummenmaa (2022):** resultado acrescentado nas Seções 3 e 6.4 (Neo4j melhor em consultas simples; MariaDB melhor com o aumento da complexidade), conferido no resumo no DOAJ.
