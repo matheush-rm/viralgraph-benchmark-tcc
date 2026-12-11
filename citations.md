@@ -446,3 +446,5 @@
 - **Abella, San Miguel e Ramasco (2023):** resultado acrescentado na Seção 3 (envelhecimento não altera a condição de cascata, mas desacelera a propagação), conferido no resumo em arXiv 2209.05990.
 - **Cabane e Farias (2024):** resultado acrescentado nas Seções 3 e 6.4 (versão monolítica com menor consumo de recursos e menor tempo de resposta), conferido no resumo na página do autor (kleinnerfarias.github.io).
 - **Kotiranta, Junkkari e Nummenmaa (2022):** resultado acrescentado nas Seções 3 e 6.4 (Neo4j melhor em consultas simples; MariaDB melhor com o aumento da complexidade), conferido no resumo no DOAJ.
+- **Oracle, MySQL (2026):** referência trocada do manual 8.4 para o *MySQL 8.0 Reference Manual: START TRANSACTION, COMMIT, and ROLLBACK Statements* (https://dev.mysql.com/doc/refman/8.0/en/commit.html, acesso em 11 dez. 2026), versão usada no experimento.
+- **Van Steen e Tanenbaum (2023):** passa a fundamentar também as técnicas de escalabilidade (ocultar latência de comunicação, replicação e seu custo de atualização) na Seção 2.3.
