@@ -82,21 +82,21 @@ Instituto de Ciências Exatas e de Informática
 \vspace{1.0cm}
 \begin{abstract}
 \noindent
-Quando um conteúdo viraliza a partir de usuários com muitos seguidores, a rede social recebe picos concentrados de escrita. Este trabalho compara, sob o mesmo limite de recursos, uma composição \textit{backend} síncrona (PHP-FPM, Laravel e MySQL) e outra orientada a eventos (Hyperf/Swoole, RabbitMQ e Neo4j), submetidas com o k6 a cascatas de compartilhamento sobre um grafo dirigido sintético de 10.020 usuários. Sem celebridades, a síncrona obteve maior vazão; no pico de viralização, caiu para 5,2 requisições por segundo, com 6,84 por cento de falhas, enquanto a orientada a eventos manteve 21,4 requisições por segundo sem falhas, ao custo de 386 segundos para esvaziar a fila. Os resultados indicam que a adequação de cada arquitetura depende da topologia da carga.
+Redes sociais podem concentrar grande volume de interações em poucos segundos quando um conteúdo viraliza, sobretudo se a cascata parte de usuários com muitos seguidores. Compreender como o \textit{backend} reage a esses picos ajuda a escolher arquiteturas capazes de manter o serviço disponível. Este trabalho analisa comparativamente duas composições: uma síncrona, com PHP-FPM, Laravel e MySQL, e outra orientada a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j. A rede foi modelada como um grafo dirigido sintético com 10.020 usuários, entre eles 20 celebridades com milhares de seguidores, e o grau de saída dos iniciadores foi tratado como variável controlada. Com o k6, as duas composições foram submetidas, sob o mesmo limite de CPU e memória, a três cenários: busca de perfil, viralização orgânica e pico de viralização. A composição síncrona obteve maior vazão nos cenários sem celebridades, mas, no pico, caiu para 5,2 requisições por segundo, com 6,84 por cento de falhas. A orientada a eventos manteve 21,4 requisições por segundo sem falhas, ao custo de 386 segundos para esvaziar a fila. Os resultados indicam que a adequação de cada arquitetura depende da topologia da carga, e não apenas das tecnologias empregadas.
 \\\textbf{\keyword{Palavras-chave:}} teoria dos grafos; arquitetura orientada a eventos; observabilidade; redes sociais; teste de carga.
 \end{abstract}
 
 \selectlanguage{english}
 \begin{abstract}
 \noindent
-When content goes viral from users with many followers, a social network receives concentrated write peaks. This work compares, under the same resource limit, a synchronous backend composition (PHP-FPM, Laravel and MySQL) and an event-driven one (Hyperf/Swoole, RabbitMQ and Neo4j), both subjected with k6 to sharing cascades over a synthetic directed graph of 10,020 users. Without celebrities, the synchronous composition achieved higher throughput; during the viral peak, it dropped to 5.2 requests per second, with 6.84 percent of failed requests, while the event-driven composition sustained 21.4 requests per second without failures, at the cost of 386 seconds to empty its queue. The results indicate that the suitability of each architecture depends on the topology of the load.
+Social networks can concentrate a large volume of interactions within a few seconds when content goes viral, especially when the cascade starts from users with many followers. Understanding how the backend reacts to these peaks helps to choose architectures that keep the service available. This work comparatively analyzes two compositions: a synchronous one, based on PHP-FPM, Laravel and MySQL, and an event-driven one, based on Hyperf/Swoole, RabbitMQ and Neo4j. The network was modeled as a synthetic directed graph with 10,020 users, including 20 celebrities with thousands of followers, and the out-degree of the initiators was treated as a controlled variable. Using k6, both compositions were subjected, under the same CPU and memory limit, to three scenarios: profile lookup, organic virality and viral peak. The synchronous composition achieved higher throughput in the scenarios without celebrities, but during the peak it dropped to 5.2 requests per second, with 6.84 percent of failed requests. The event-driven composition sustained 21.4 requests per second without failures, at the cost of 386 seconds to empty its queue. The results indicate that the suitability of each architecture depends on the topology of the load, not only on the technologies employed.
 \\\textbf{\keyword{Keywords:}} graph theory; event-driven architecture; observability; social networks; load testing.
 \end{abstract}
 
 \selectlanguage{brazilian}
 \onehalfspace
 \setlength{\parindent}{1.25cm}
-\input{textos}
+\include{textos}
 
 \newpage
 \estrutura
