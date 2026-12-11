@@ -82,21 +82,21 @@ Instituto de Ciências Exatas e de Informática
 \vspace{1.0cm}
 \begin{abstract}
 \noindent
-\textcolor{blue}{O resumo é redigido em parágrafo único. Deve apresentar, de forma sucinta, o contexto, o problema, a justificativa, o objetivo, o desenvolvimento, os resultados e a conclusão do documento. O texto deverá conter de 100 a 250 palavras.}
-\\\textbf{\keyword{Palavras-chave:}}
+Quando um conteúdo viraliza a partir de usuários com muitos seguidores, a rede social recebe picos concentrados de escrita. Este trabalho compara, sob o mesmo limite de recursos, uma composição \textit{backend} síncrona (PHP-FPM, Laravel e MySQL) e outra orientada a eventos (Hyperf/Swoole, RabbitMQ e Neo4j), submetidas com o k6 a cascatas de compartilhamento sobre um grafo dirigido sintético de 10.020 usuários. Sem celebridades, a síncrona obteve maior vazão; no pico de viralização, caiu para 5,2 req/s, com 6,84\% de falhas, enquanto a orientada a eventos manteve 21,4 req/s sem falhas, ao custo de 386 segundos para esvaziar a fila. Os resultados indicam que a adequação de cada arquitetura depende da topologia da carga.
+\\\textbf{\keyword{Palavras-chave:}} Teoria dos grafos. Arquitetura orientada a eventos. Observabilidade. Redes sociais. Teste de carga.
 \end{abstract}
 
 \selectlanguage{english}
 \begin{abstract}
 \noindent
-\textcolor{blue}{The abstract must be written in a single paragraph and should briefly present the context, problem, justification, objective, development, results, and conclusion of the document. It should contain between 100 and 250 words.}
-\\\textbf{\keyword{Keywords:}}
+When content goes viral from users with many followers, a social network receives concentrated write peaks. This work compares, under the same resource limit, a synchronous backend composition (PHP-FPM, Laravel and MySQL) and an event-driven one (Hyperf/Swoole, RabbitMQ and Neo4j), both subjected with k6 to sharing cascades over a synthetic directed graph of 10,020 users. Without celebrities, the synchronous composition achieved higher throughput; during the viral peak, it dropped to 5.2 req/s, with 6.84\% of failed requests, while the event-driven composition sustained 21.4 req/s without failures, at the cost of 386 seconds to empty its queue. The results indicate that the suitability of each architecture depends on the topology of the load.
+\\\textbf{\keyword{Keywords:}} Graph theory. Event-driven architecture. Observability. Social networks. Load testing.
 \end{abstract}
 
 \selectlanguage{brazilian}
 \onehalfspace
 \setlength{\parindent}{1.25cm}
-\include{textos}
+\input{textos}
 
 \newpage
 \estrutura
