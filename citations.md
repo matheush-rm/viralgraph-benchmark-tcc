@@ -448,3 +448,33 @@
 - **Kotiranta, Junkkari e Nummenmaa (2022):** resultado acrescentado nas Seções 3 e 6.4 (Neo4j melhor em consultas simples; MariaDB melhor com o aumento da complexidade), conferido no resumo no DOAJ.
 - **Oracle, MySQL (2026):** referência trocada do manual 8.4 para o *MySQL 8.0 Reference Manual: START TRANSACTION, COMMIT, and ROLLBACK Statements* (https://dev.mysql.com/doc/refman/8.0/en/commit.html, acesso em 11 dez. 2026), versão usada no experimento.
 - **Van Steen e Tanenbaum (2023):** passa a fundamentar também as técnicas de escalabilidade (ocultar latência de comunicação, replicação e seu custo de atualização) na Seção 2.3.
+
+### Kemp (2025)
+
+- **Título:** *Digital 2026: Global Overview Report*.
+- **Autor:** Simon Kemp (DataReportal, em parceria com Kepios, We Are Social e Meltwater).
+- **Ano e tipo:** 2025 (publicado em out. 2025); relatório de mercado.
+- **URL:** https://datareportal.com/reports/digital-2026-global-overview-report .
+- **Data de acesso:** 11 dez. 2026.
+- **Fundamenta:** 5,66 bilhões de identidades de usuários de redes sociais, 68,7% da população mundial, no início de outubro de 2025 (Introdução, relevância do tema).
+- **Status:** citada no artigo.
+
+### Maharjan et al. (2023)
+
+- **Título:** *Benchmarking Message Queues*.
+- **Autores:** Rokin Maharjan; Md Showkat Hossain Chy; Muhammad Ashfakur Arju; Tomas Cerny.
+- **Ano e publicação:** 2023; artigo científico em *Telecom*, v. 4, n. 2, p. 298-312.
+- **DOI:** [10.3390/telecom4020018](https://doi.org/10.3390/telecom4020018).
+- **Data de acesso:** 11 dez. 2026.
+- **Fundamenta:** comparação entre RabbitMQ, Kafka, Redis e ActiveMQ Artemis; Kafka com maior vazão, RabbitMQ em segundo, Redis com menor latência (Seção 3).
+- **Status:** citada no artigo.
+
+### Monteiro, Sá e Bernardino (2023)
+
+- **Título:** *Experimental Evaluation of Graph Databases: JanusGraph, Nebula Graph, Neo4j, and TigerGraph*.
+- **Autores:** Jéssica Monteiro; Filipe Sá; Jorge Bernardino.
+- **Ano e publicação:** 2023; artigo científico em *Applied Sciences*, v. 13, n. 9, art. 5770.
+- **DOI:** [10.3390/app13095770](https://doi.org/10.3390/app13095770).
+- **Data de acesso:** 11 dez. 2026.
+- **Fundamenta:** Neo4j com menor tempo de carga e de consulta e menor uso de CPU e memória entre os quatro bancos avaliados (Seções 3 e 6.4).
+- **Status:** citada no artigo.

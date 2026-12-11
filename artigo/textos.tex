@@ -14,7 +14,7 @@ Redes sociais permitem que conteúdos se propaguem rapidamente entre usuários e
 
 O problema consiste em investigar como diferentes arquiteturas \textit{backend} respondem ao estresse gerado por cascatas de informação em redes sociais, o que se traduz na seguinte pergunta de pesquisa: como o grau de saída dos usuários que iniciam uma cascata afeta a vazão, o tempo de resposta, as falhas e a recuperação de uma arquitetura síncrona e de outra orientada a eventos submetidas ao mesmo estímulo? A comparação considera uma arquitetura síncrona, baseada em PHP-FPM, Laravel e MySQL, e uma arquitetura orientada a eventos, baseada em PHP com Swoole/Hyperf, RabbitMQ e Neo4j, com filas e processamento assíncrono.
 
-A relevância do estudo está em aproximar propriedades estruturais da rede das consequências observáveis na infraestrutura de software. Medidas como alcance, profundidade, largura e velocidade requerem controle conjunto na comparação de cascatas \cite{juul2021}. A avaliação conjunta de grafos, carga e observabilidade pode oferecer uma análise experimental mais precisa da degradação e da resiliência das arquiteturas, sem restringir a comparação ao tempo de resposta nem pressupor a superioridade de uma composição.
+A relevância do estudo decorre da escala dessas plataformas: no início de outubro de 2025, havia 5,66 bilhões de identidades de usuários de redes sociais, o equivalente a 68,7\% da população mundial \cite{kemp2025}. Nesse contexto, importa aproximar propriedades estruturais da rede das consequências observáveis na infraestrutura de software. Medidas como alcance, profundidade, largura e velocidade requerem controle conjunto na comparação de cascatas \cite{juul2021}.
 
 O objetivo geral é analisar comparativamente o comportamento de duas composições arquiteturais completas durante a simulação de cascatas de informação associadas à viralização. Para alcançá-lo, são definidos os seguintes objetivos específicos: i) modelar redes e cascatas com diferentes distribuições de conectividade; ii) implementar geradores de carga capazes de reproduzir picos controlados; iii) submeter as duas arquiteturas ao mesmo estímulo; iv) coletar métricas de recursos, latência, vazão, erros, filas e rastreamento distribuído; e v) comparar saturação, degradação e recuperação após o pico.
 
@@ -26,17 +26,17 @@ Esta seção reúne os conceitos necessários para relacionar a estrutura das re
 
 \estrutura\subsection{\esp Redes sociais e teoria dos grafos}
 
-Um grafo $G = (V, E)$ é formado por um conjunto de vértices $V$ e por um conjunto de arestas $E$, em que cada aresta liga um par de vértices \cite{diestel2024}. Quando as arestas têm sentido, isto é, quando cada uma é um par ordenado $(u, v)$ que parte de $u$ e chega a $v$, o grafo é dirigido, e o grau de saída de um vértice corresponde à quantidade de arestas que partem dele \cite{cormen2022}. No domínio deste estudo, cada vértice representa um usuário e cada aresta dirigida representa uma relação pela qual um conteúdo pode alcançar outro usuário; assim, o grau de saída de um usuário equivale ao número de pessoas que recebem diretamente o que ele publica. Redes que crescem por conexão preferencial podem concentrar muitas relações em poucos vértices, produzindo distribuições desiguais de conectividade \cite{piva2021}. Neste trabalho, o grau de saída é uma variável operacional de centralidade, e o alcance indicará quantos usuários podem ser atingidos a partir de um iniciador. Influência é entendida como a capacidade efetiva de induzir comportamentos, não como sinônimo automático de conectividade \cite{zareie2023}.
+Um grafo $G = (V, E)$ é formado por um conjunto de vértices $V$ e por um conjunto de arestas $E$, em que cada aresta liga um par de vértices \cite{diestel2024}. Quando as arestas têm sentido, isto é, quando cada uma é um par ordenado $(u, v)$ que parte de $u$ e chega a $v$, o grafo é dirigido, e o grau de saída de um vértice corresponde à quantidade de arestas que partem dele \cite{cormen2022}. No domínio deste estudo, cada vértice representa um usuário e cada aresta dirigida representa uma relação pela qual um conteúdo pode alcançar outro usuário; assim, o grau de saída de um usuário equivale ao número de pessoas que recebem diretamente o que ele publica. Redes que crescem por conexão preferencial podem concentrar muitas relações em poucos vértices, produzindo distribuições desiguais de conectividade \cite{piva2021}.
 
 Uma cascata de informação é o subgrafo formado pelos compartilhamentos de um conteúdo e pelas exposições que os antecedem. Sua profundidade é a maior distância, em gerações, entre o iniciador e um participante; sua largura corresponde à quantidade de ocorrências em uma mesma geração. Cascatas de tamanhos semelhantes podem possuir estruturas e mecanismos de difusão diferentes \cite{sepehr2022,juul2021}.
 
 \estrutura\subsection{\esp Viralização e efeito manada}
 
-Viralização corresponde à disseminação rápida e ampla de um conteúdo por sucessivos compartilhamentos. O efeito manada descreve a tendência de uma pessoa adotar um comportamento após observar a adesão de outras. A posição topológica do iniciador condiciona o público que pode ser alcançado, mas métricas estruturais não explicam, isoladamente, a decisão de retransmitir \cite{liang2021}. Tamanho, profundidade, largura e evolução temporal não devem ser interpretados como dimensões independentes \cite{juul2021}.
+Viralização corresponde à disseminação rápida e ampla de um conteúdo por sucessivos compartilhamentos. O efeito manada descreve a tendência de uma pessoa adotar um comportamento após observar a adesão de outras. A posição topológica do iniciador condiciona o público que pode ser alcançado, mas métricas estruturais não explicam, isoladamente, a decisão de retransmitir \cite{liang2021}.
 
 \estrutura\subsection{\esp Sistemas distribuídos}
 
-Um sistema distribuído é um conjunto de elementos computacionais autônomos que se apresenta ao usuário como um sistema único e coerente \cite{vansteen2023}. As duas composições avaliadas se enquadram nessa definição, pois são formadas por processos independentes (servidor de aplicação, banco de dados e, em uma delas, serviço de mensageria e processadores de tarefas) que cooperam por meio da rede. Essa organização permite distribuir o trabalho, mas impõe dificuldades ausentes em um programa isolado: os componentes falham de forma independente, a comunicação entre eles tem atraso variável e não existe um relógio comum que ordene todos os eventos \cite{vansteen2023}.
+Um sistema distribuído é um conjunto de elementos computacionais autônomos que se apresenta ao usuário como um sistema único e coerente \cite{vansteen2023}. As duas composições avaliadas se enquadram nessa definição, pois são formadas por processos independentes que cooperam por meio da rede. Essa organização permite distribuir o trabalho, mas impõe dificuldades ausentes em um programa isolado: os componentes falham de forma independente, a comunicação entre eles tem atraso variável e não existe um relógio comum que ordene todos os eventos \cite{vansteen2023}.
 
 Na comunicação síncrona, remetente e destinatário precisam estar ativos ao mesmo tempo; na comunicação assíncrona orientada a mensagens, um intermediário armazena a mensagem até que o destinatário possa processá-la, o que desacopla os dois lados no tempo e permite que o excesso de trabalho se acumule na fila durante um pico \cite{vansteen2023}. A contrapartida aparece na consistência dos dados: na consistência eventual, partes do sistema podem exibir estados distintos por algum tempo, e garante-se apenas que, sem novas atualizações, todas convergirão para o mesmo estado \cite{vansteen2023}. Em uma rede social, isso significa que uma publicação já aceita pode demorar a aparecer no feed dos seguidores.
 
@@ -44,14 +44,14 @@ Outra preocupação central é a escalabilidade, isto é, a capacidade de o sist
 
 \estrutura\subsection{\esp Arquitetura síncrona}
 
-Na comunicação síncrona, o cliente aguarda a conclusão de todo o processamento \cite{aksakalli2021}. Na primeira composição avaliada, a aplicação é construída com o \textit{framework} Laravel e executada sobre o servidor PHP-FPM, responsável por receber as requisições e mantê-las em atendimento até que a resposta esteja pronta \cite{phpfpm2026}. Ao receber cada solicitação, a aplicação aplica as regras da operação e registra o resultado no banco de dados MySQL, que organiza as informações em tabelas relacionadas entre si. O registro segue o mecanismo de transação: os dados só se tornam permanentes se a gravação for concluída por inteiro; caso contrário, ela é desfeita, o que impede o armazenamento de informações incompletas \cite{mysql2026}. Nessa composição, o tempo percebido pelo cliente corresponde, portanto, à soma do processamento da aplicação e da gravação necessária à resposta.
+Na comunicação síncrona, o cliente aguarda a conclusão de todo o processamento \cite{aksakalli2021}. Na primeira composição avaliada, a aplicação é construída com o \textit{framework} Laravel e executada sobre o servidor PHP-FPM, responsável por receber as requisições e mantê-las em atendimento até que a resposta esteja pronta \cite{phpfpm2026}. Ao receber cada solicitação, a aplicação aplica as regras da operação e registra o resultado no banco de dados MySQL, que organiza as informações em tabelas relacionadas entre si. O registro segue o mecanismo de transação: os dados só se tornam permanentes se a gravação for concluída por inteiro; caso contrário, ela é desfeita, o que impede o armazenamento de informações incompletas \cite{mysql2026}.
 
 \estrutura\subsection{\esp Arquitetura orientada a eventos}
 
 Em uma arquitetura orientada a eventos, o sistema confirma o recebimento da solicitação com rapidez e transfere o processamento mais demorado para execução posterior, a cargo de componentes independentes entre si. Na segunda composição avaliada neste estudo, a aplicação é construída com o \textit{framework} Hyperf e executada sobre o servidor Swoole, que atende muitas solicitações simultâneas sem aguardar a conclusão de cada operação \cite{swoole2026}. Cada solicitação relevante é convertida em mensagem e entregue ao RabbitMQ, serviço intermediário que a mantém em uma fila até distribuí-la aos processadores de tarefas (\textit{workers}), programas que executam as tarefas e efetivam a gravação dos dados. A resposta ao cliente pode, assim, ser devolvida logo após o registro da mensagem, sem esperar todo o processamento subsequente \cite{rabbitmq2026}. O contraste entre esse fluxo de atendimento e o descrito na seção anterior está ilustrado na Figura \ref{fig:fluxo-arquiteturas}.
 
 % Figura - Fluxo de atendimento das arquiteturas (placeholder até a versão final do diagrama)
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\caption{Fluxo de atendimento das arquiteturas síncrona e orientada a eventos}
 	\label{fig:fluxo-arquiteturas}
@@ -59,7 +59,7 @@ Em uma arquitetura orientada a eventos, o sistema confirma o recebimento da soli
 	\includegraphics[width=0.95\textwidth]{figuras/fluxo-arquiteturas.png}
 	\vspace{0.2cm}
 
-	{\footnotesize \textbf{Fonte: Elaborada pelo autor}}
+	{\footnotesize \textbf{Fonte: Elaborada pelos autores}}
 \end{figure}
 
 A persistência definitiva é realizada no Neo4j, banco que, em vez de tabelas, armazena os dados como nós e conexões, representação próxima do domínio de redes sociais deste trabalho \cite{neo4j2026}. Para dar conta de grande volume de mensagens em curto intervalo, os processadores de tarefas reúnem vários eventos em um mesmo lote antes de gravá-los, prática denominada ingestão em lotes, que reduz o custo de cada gravação.
@@ -73,11 +73,15 @@ Sob carga, a latência é o tempo que o sistema leva para concluir uma operaçã
 
 \estrutura\section{\esp Trabalhos Relacionados}
 
-\citeonline{abella2023} analisaram o efeito do envelhecimento dos agentes na dinâmica temporal de cascatas. Os autores mostraram que o envelhecimento não altera a condição para que a cascata ocorra, mas desacelera a propagação até a adoção completa, que deixa de crescer de forma exponencial. O estudo contribui, portanto, ao distinguir as condições de ocorrência da cascata de sua velocidade de propagação. Diferentemente deste TCC, concentra-se na dinâmica do modelo social, e não na resposta de arquiteturas \textit{backend}.
+\citeonline{abella2023} analisaram o efeito do envelhecimento dos agentes na dinâmica temporal de cascatas. Os autores mostraram que o envelhecimento não altera a condição para que a cascata ocorra, mas desacelera a propagação até a adoção completa, que deixa de crescer de forma exponencial. Diferentemente deste trabalho, concentra-se na dinâmica do modelo social, e não na resposta de arquiteturas \textit{backend}.
 
-\citeonline{cabane2024} compararam empiricamente versões monolítica e orientada a eventos de uma mesma aplicação, medindo uso de CPU e memória, tempo de resposta e vazão. Os resultados indicaram que a versão monolítica consumiu menos recursos e respondeu mais rapidamente, o que contraria a adoção da arquitetura orientada a eventos apenas por recomendação de especialistas. A semelhança com este TCC é a comparação experimental de composições arquiteturais; a diferença está no estímulo, pois o presente estudo emprega cascatas derivadas de propriedades topológicas e também observa o comportamento das filas.
+\citeonline{cabane2024} compararam empiricamente versões monolítica e orientada a eventos de uma mesma aplicação, medindo uso de CPU e memória, tempo de resposta e vazão. Os resultados indicaram que a versão monolítica consumiu menos recursos e respondeu mais rapidamente, o que contraria a adoção da arquitetura orientada a eventos apenas por recomendação de especialistas. A semelhança com este trabalho é a comparação experimental de composições arquiteturais; a diferença está no estímulo, pois o presente estudo emprega cascatas derivadas de propriedades topológicas e também observa o comportamento das filas.
 
-\citeonline{kotiranta2022} compararam Neo4j, MySQL e MariaDB por meio de consultas com estruturas distintas, considerando também índices e otimizações. O Neo4j foi mais eficiente nas consultas simples, enquanto o MariaDB se mostrou superior à medida que a complexidade das consultas aumentava. A semelhança está na presença de persistência relacional e orientada a grafos; a diferença é que o presente TCC avalia a ingestão durante cascatas de carga em arquiteturas completas.
+\citeonline{kotiranta2022} compararam Neo4j, MySQL e MariaDB por meio de consultas com estruturas distintas, considerando também índices e otimizações. O Neo4j foi mais eficiente nas consultas simples, enquanto o MariaDB se mostrou superior à medida que a complexidade das consultas aumentava. A semelhança está na presença de persistência relacional e orientada a grafos; a diferença é que o presente trabalho avalia a ingestão durante cascatas de carga em arquiteturas completas.
+
+\citeonline{maharjan2023} compararam filas de mensagens, entre elas RabbitMQ, Apache Kafka, Redis e ActiveMQ Artemis, sob taxas crescentes de envio. O Kafka obteve a maior vazão e o RabbitMQ ficou em segundo lugar, enquanto o Redis apresentou a menor latência. O estudo fundamenta a escolha do intermediário de mensagens, mas avalia os serviços isoladamente, e não integrados a uma aplicação completa.
+
+\citeonline{monteiro2023} compararam os bancos de grafos JanusGraph, Nebula Graph, Neo4j e TigerGraph em diferentes volumes de dados. O Neo4j teve o menor tempo médio de carga e de execução de consultas, além do menor uso de CPU e memória. A semelhança com este trabalho está no uso do Neo4j; a diferença é que aqui ele recebe escritas concorrentes durante picos, em vez de cargas e consultas em lote.
 
 Não foi identificada uma avaliação que transforme propriedades topológicas de cascatas sociais em estímulo controlado para comparar uma composição síncrona e outra orientada a eventos.
 
@@ -87,14 +91,14 @@ Esta seção descreve a classificação da pesquisa, as etapas planejadas, as fe
 
 \estrutura\subsection{\esp Classificação da pesquisa}
 
-A pesquisa é quantitativa, pois mensura variáveis numéricas como latência, vazão e utilização de recursos, resumidas por média e desvio-padrão. Quanto à natureza, trata-se de uma pesquisa aplicada, pois visa gerar conhecimento utilizável na avaliação de sistemas backend submetidos a estresse. Quanto aos objetivos, é explicativa, pois busca identificar fatores que determinam o comportamento observado nas arquiteturas. Quanto aos procedimentos técnicos, o trabalho é experimental, pois submete duas composições arquiteturais a condições controladas de estímulo \cite{gil2022,wazlawick2021}.
+A pesquisa é quantitativa, pois mensura variáveis numéricas como latência, vazão e utilização de recursos, resumidas por média e desvio-padrão. Quanto à natureza, trata-se de uma pesquisa aplicada, pois visa gerar conhecimento utilizável na avaliação de sistemas \textit{backend} submetidos a estresse. Quanto aos objetivos, é explicativa, pois busca identificar fatores que determinam o comportamento observado nas arquiteturas. Quanto aos procedimentos técnicos, o trabalho é experimental, pois submete duas composições arquiteturais a condições controladas de estímulo \cite{gil2022,wazlawick2021}.
 
 \estrutura\subsection{\esp Etapas da pesquisa}
 
-O desenvolvimento está estruturado em cinco etapas, ilustradas na Figura \ref{fig:fluxograma-metodologia}: i) levantamento bibliográfico e fundamentação teórica; ii) modelagem de redes sociais como grafos dirigidos e especificação de cascatas; iii) implementação das duas arquiteturas e desenvolvimento de geradores de carga; iv) execução dos experimentos e coleta de métricas; v) análise comparativa dos resultados.
+A pesquisa foi conduzida em cinco etapas, apresentadas na Figura \ref{fig:fluxograma-metodologia}.
 
 % Figura 1 - Fluxograma das Etapas
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\caption{Fluxograma das etapas da pesquisa}
 	\label{fig:fluxograma-metodologia}
@@ -109,32 +113,34 @@ O desenvolvimento está estruturado em cinco etapas, ilustradas na Figura \ref{f
 	\end{tikzpicture}
 	\vspace{0.2cm}
 	
-	{\footnotesize \textbf{Fonte: Elaborada pelo autor}}
+	{\footnotesize \textbf{Fonte: Elaborada pelos autores}}
 \end{figure}
 
 \estrutura\subsection{\esp Ferramentas e tecnologias}
 
-A linguagem PHP foi adotada nas duas composições pela familiaridade dos autores com seu ecossistema, o que também mantém a mesma linguagem nos dois lados da comparação, de modo que as diferenças observadas decorram da arquitetura. Na composição síncrona, Laravel e PHP-FPM representam o modo tradicional de executar aplicações PHP, em que cada requisição ocupa um processo do início ao fim. Na orientada a eventos, o Hyperf foi escolhido por ser um \textit{framework} voltado a sistemas de alto desempenho: executado sobre o Swoole, atende muitas requisições simultâneas por meio de corrotinas e já oferece clientes compatíveis com o RabbitMQ \cite{hyperf2026}, intermediário de mensagens com confirmação de entrega \cite{rabbitmq2026}. O Neo4j foi adotado por ser um banco orientado a grafos, que armazena usuários, posts e relações como nós e conexões, a mesma estrutura com que a rede é modelada \cite{neo4j2026}; o MySQL representa a persistência relacional da composição síncrona. O k6 descreve a carga em código e reproduz as mesmas fases em todas as execuções; Prometheus, Grafana e OpenTelemetry formam a plataforma de observabilidade; e o Docker isola os componentes e aplica os limites de CPU e memória.
+A linguagem PHP foi adotada nas duas composições pela familiaridade dos autores com seu ecossistema, o que também mantém a mesma linguagem nos dois lados da comparação, de modo que as diferenças observadas decorram da arquitetura. Na orientada a eventos, o Hyperf foi escolhido por ser um \textit{framework} voltado a sistemas de alto desempenho: executado sobre o Swoole, atende muitas requisições simultâneas por meio de corrotinas e já oferece clientes compatíveis com o RabbitMQ \cite{hyperf2026}, intermediário de mensagens com confirmação de entrega \cite{rabbitmq2026}. O Neo4j foi adotado por ser um banco orientado a grafos, que armazena usuários, posts e relações como nós e conexões, a mesma estrutura com que a rede é modelada \cite{neo4j2026}. O k6 descreve a carga em código e reproduz as mesmas fases em todas as execuções; Prometheus, Grafana e OpenTelemetry formam a plataforma de observabilidade; e o Docker isola os componentes e aplica os limites de CPU e memória.
 
 \estrutura\subsection{\esp Desenho experimental}
 
 O desenho experimental está centrado na simulação de cascatas derivadas de propriedades topológicas de redes sociais. A rede é modelada como um grafo dirigido, e as cascatas partem de usuários com diferentes graus de saída. As duas arquiteturas recebem o mesmo estímulo, produzido pelo k6, e são coletadas as medidas definidas na Seção \ref{subsec:observabilidade}, além da taxa de erros e do uso de CPU e memória. Os cenários variam a concentração de grau de saída dos iniciadores, o tamanho das cascatas e a intensidade do pico. Ao longo da coleta, cada cenário foi executado cerca de 15 vezes, incluindo execuções exploratórias e de ajuste do ambiente.
 
+Os dados são produzidos por um gerador próprio, escrito em Python e determinístico: com a mesma semente (42), ele cria os mesmos usuários, relações, cascatas e feeds para as duas composições. O número de seguidores dos usuários comuns segue uma distribuição de Zipf truncada entre 1 e 30, e o das 20 celebridades é dado por $2.000 + 3.000/r$, em que $r$ é a posição da celebridade no ranking, o que resulta em valores de 5.000 a 2.150. A rede foi limitada a cerca de 10 mil usuários porque redes maiores tornariam a carga e a restauração dos bancos pesadas demais para uma única máquina. Como os seguidores das celebridades são sorteados entre os usuários comuns, esse intervalo faz cada celebridade alcançar diretamente de 21\% a 50\% da rede, uma centralidade muito superior à dos demais usuários. As cascatas são expandidas em largura a partir do autor, com probabilidade de compartilhamento de 3\% entre seguidores de celebridades, 25\% entre seguidores de usuários comuns e 12\% nos níveis seguintes. O gerador, os scripts de carga e as configurações dos experimentos estão disponíveis no repositório público do trabalho\footnote{Disponível em: \url{https://github.com/matheush-rm/viralgraph-benchmark-tcc}.}.
+
 \estrutura\section{\esp Desenvolvimento}
 
-O estudo concentra-se no \textit{backend}: a avaliação recai sobre as duas composições e sobre o contrato HTTP comum a elas, com quatro operações (publicar um post com distribuição ao feed dos seguidores, compartilhar um post, consultar o feed de um usuário e consultar a árvore de propagação de um post). Como requisitos não funcionais, ambas as composições devem expor as mesmas rotas e validações, operar com o mesmo orçamento de recursos e partir do mesmo estado persistido em cada execução.
+O estudo concentra-se no \textit{backend} e no contrato HTTP comum às duas composições, com quatro operações (publicar um post com distribuição ao feed dos seguidores, compartilhar um post, consultar o feed de um usuário e consultar a árvore de propagação de um post). Como condições de controle experimental, ambas as composições devem expor as mesmas rotas e validações, operar com o mesmo orçamento de recursos e partir do mesmo estado persistido em cada execução.
 
 \estrutura\subsection{\esp Modelo de dados e corpus}
 
 O domínio possui usuários, relações de seguir, posts, compartilhamentos e entradas de feed. No MySQL, esses conceitos são tabelas, e a árvore de propagação é obtida por consulta recursiva; no Neo4j, cada usuário, post e entrada de feed é um nó, e os vínculos entre eles, como seguir um usuário ou ter um post no feed, são ligações diretas entre esses nós, de modo que a árvore de propagação é percorrida seguindo essas ligações a partir do post. Nas duas composições o feed é materializado: cada publicação ou compartilhamento grava uma entrada por destinatário, de modo que o custo de escrita cresce com o grau de saída de quem publica.
 
-Os dados do experimento são fictícios, gerados por um programa determinístico: 10.020 usuários, 126.323 relações de seguir, 15.003 posts, 34.297 compartilhamentos e 532.820 entradas de feed. Os 10.000 usuários comuns têm de 1 a 30 seguidores, enquanto 20 celebridades possuem entre 2.150 e 5.000 cada. Essa assimetria torna o grau de saída uma variável controlada: uma ação de celebridade produz milhares de entradas de feed, e a de um usuário comum, poucas dezenas. Os 150 posts virais possuem cascatas pré-geradas de até seis níveis.
+Os dados do experimento são fictícios e somam 10.020 usuários, 126.323 relações de seguir, 15.003 posts, 34.297 compartilhamentos e 532.820 entradas de feed. Os 10.000 usuários comuns têm de 1 a 30 seguidores, enquanto 20 celebridades possuem entre 2.150 e 5.000 cada. Essa assimetria torna o grau de saída uma variável controlada: uma ação de celebridade produz milhares de entradas de feed, e a de um usuário comum, poucas dezenas.
 
 \estrutura\subsection{\esp Implementação das composições}
 
 A composição síncrona utiliza Laravel 12 sobre PHP 8.4 e MySQL 8.0. Publicação e compartilhamento gravam o registro e as entradas de feed dos seguidores na mesma transação, e a resposta de sucesso só é devolvida após a confirmação da gravação. A composição orientada a eventos utiliza Hyperf 3.2 sobre Swoole, RabbitMQ 4.1 e Neo4j 5.26: a aplicação coloca a solicitação em um serviço de mensageria e responde assim que esse serviço a aceita, sem esperar pela gravação; em seguida, um processador de tarefas consome as mensagens, agrupa até 50 por lote e grava cada lote em uma única transação. Nas duas composições, duas instâncias da aplicação ficam atrás de um servidor Nginx, que distribui as requisições. O Quadro \ref{qua:recursos} resume o orçamento de recursos, idêntico no total.
 
-\begin{quadro}[H]
+\begin{quadro}[htbp]
     \centering
     \caption{Orçamento de recursos por contêiner (CPU / memória)}
     \label{qua:recursos}
@@ -142,20 +148,20 @@ A composição síncrona utiliza Laravel 12 sobre PHP 8.4 e MySQL 8.0. Publicaç
     \hline
     \textbf{Componente} & \textbf{Síncrona} & \textbf{Orientada a eventos} \\ \hline
     Nginx + 2 APIs & 0,50 / 704 MiB & 0,50 / 704 MiB \\ \hline
-    \textit{Processador de tarefas} + RabbitMQ & -- & 0,50 / 896 MiB \\ \hline
+    Processador de tarefas + RabbitMQ & -- & 0,50 / 896 MiB \\ \hline
     Banco de dados & MySQL: 1,00 / 2.296 MiB & Neo4j: 0,50 / 1.400 MiB \\ \hline
     \textbf{Total} & \textbf{1,50 / 3.000 MiB} & \textbf{1,50 / 3.000 MiB} \\ \hline
     \end{tabular}
     \vspace{.1cm}
     \small
-    {\footnotesize\\ \textbf{Fonte: Elaborado pelo autor}}
+    {\footnotesize\\ \textbf{Fonte: Elaborado pelos autores}}
 \end{quadro}
 
 \estrutura\subsection{\esp Geração de carga e procedimento experimental}
 
 A carga é produzida por um simulador de carga, a ferramenta k6, que reproduz muitos usuários acessando o sistema ao mesmo tempo. Cada usuário virtual só envia a próxima requisição depois de receber a resposta da anterior, com uma pausa de 50 a 250 ms entre elas. Cada execução dura três minutos: a carga sobe em duas etapas de 30 segundos, mantém-se por 90 segundos e desce em 30 segundos. A cada rodada, o usuário virtual sorteia uma ação conforme a mistura do cenário (Quadro \ref{qua:cenarios}), e cada escrita é, com igual chance, uma publicação ou um compartilhamento; os posts virais lidos ou compartilhados são escolhidos de modo que os mais populares apareçam com mais frequência.
 
-\begin{quadro}[H]
+\begin{quadro}[htbp]
     \centering
     \caption{Cenários de carga e respectivas misturas de ações}
     \label{qua:cenarios}
@@ -168,7 +174,7 @@ A carga é produzida por um simulador de carga, a ferramenta k6, que reproduz mu
     \end{tabular}
     \vspace{.1cm}
     \small
-    {\footnotesize\\ \textbf{Fonte: Elaborado pelo autor}}
+    {\footnotesize\\ \textbf{Fonte: Elaborado pelos autores}}
 \end{quadro}
 
 Cada execução restaura o banco ao estado inicial, aquece a aplicação apenas com leituras, aplica a carga e aguarda o processamento do que ficou pendente (filas vazias e contagens estáveis, por até 900 segundos). Como a resposta da composição orientada a eventos indica apenas o recebimento, os registros gravados são contados diretamente no banco. As composições são executadas uma por vez na mesma máquina (Intel Core i5-1135G7, 8 \textit{threads}, 30 GiB de memória), e o Prometheus coleta as medições do k6, das filas e dos contêineres, com apoio do cAdvisor.
@@ -179,7 +185,7 @@ Foram definidos dois níveis de carga: um nível de estresse (600 usuários virt
 
 Esta seção analisa as três cargas executadas sobre as duas composições. Das cerca de 15 execuções por cenário, a análise considera apenas as rodadas finais de cada arquitetura (quatro na busca de perfil e na viralização orgânica, três no pico), de 40 a 66 segundos, sobre o mesmo estado do banco, restaurado antes de cada execução. A Tabela \ref{tab:resultados} consolida, por grupo, a média e o desvio-padrão amostral da vazão, do p95 do tempo de resposta, da taxa de falhas, do pico da fila e do tempo de drenagem, medidas definidas na Seção \ref{subsec:observabilidade}. A composição síncrona não possui filas, situação indicada por ``n.a.'' (não se aplica).
 
-\begin{table}[H]
+\begin{table}[htbp]
 	\centering
 	\caption{Resultados consolidados por cenário e composição (média $\pm$ desvio-padrão)}
 	\vspace{-0.3cm}
@@ -190,21 +196,21 @@ Esta seção analisa as três cargas executadas sobre as duas composições. Das
 	\hline
 	\textbf{Cenário} & \textbf{Arq.} & \textbf{Rodadas} & \shortstack{\textbf{Vazão}\\\textbf{(req/s)}} & \shortstack{\textbf{Tempo p95}\\\textbf{(ms)}} & \shortstack{\textbf{Falhas}\\\textbf{(\%)}} & \shortstack{\textbf{Pico da}\\\textbf{fila}} & \shortstack{\textbf{Drenagem}\\\textbf{(s)}} \\
 	\hline
-	Busca de perfil & Sínc. & 4 & $56{,}2 \pm 27{,}1$ & $4094{,}3 \pm 3965{,}8$ & $0$ & n.a. & n.a. \\
-	                      & Ev.   & 4 & $36{,}5 \pm 3{,}5$ & $4349{,}5 \pm 332{,}6$ & $0$ & n.a. & n.a. \\
-	Viralização orgânica & Sínc. & 4 & $37{,}0 \pm 2{,}0$ & $2147{,}3 \pm 62{,}0$ & $0{,}05 \pm 0{,}06$ & $0$ & $5 \pm 0$ \\
-	                      & Ev.   & 4 & $20{,}9 \pm 5{,}7$ & $3584{,}0 \pm 1066{,}8$ & $0$ & $301 \pm 93$ & $43 \pm 21$ \\
-	Pico de viralização  & Sínc. & 3 & $5{,}2 \pm 0{,}5$ & $29747{,}7 \pm 437{,}6$ & $6{,}84 \pm 1{,}69$ & $0$ & $57 \pm 1$ \\
-	                      & Ev.   & 3 & $21{,}4 \pm 2{,}3$ & $3139{,}6 \pm 611{,}5$ & $0$ & $618 \pm 39$ & $386 \pm 16$ \\
+	Busca de perfil & Sínc. & 4 & $56{,}2 \pm 27{,}1$ & $4{.}094{,}3 \pm 3{.}965{,}8$ & $0$ & n.a. & n.a. \\
+	                      & Ev.   & 4 & $36{,}5 \pm 3{,}5$ & $4{.}349{,}5 \pm 332{,}6$ & $0$ & n.a. & n.a. \\
+	Viralização orgânica & Sínc. & 4 & $37{,}0 \pm 2{,}0$ & $2{.}147{,}3 \pm 62{,}0$ & $0{,}05 \pm 0{,}06$ & $0$ & $5 \pm 0$ \\
+	                      & Ev.   & 4 & $20{,}9 \pm 5{,}7$ & $3{.}584{,}0 \pm 1{.}066{,}8$ & $0$ & $301 \pm 93$ & $43 \pm 21$ \\
+	Pico de viralização  & Sínc. & 3 & $5{,}2 \pm 0{,}5$ & $29{.}747{,}7 \pm 437{,}6$ & $6{,}84 \pm 1{,}69$ & $0$ & $57 \pm 1$ \\
+	                      & Ev.   & 3 & $21{,}4 \pm 2{,}3$ & $3{.}139{,}6 \pm 611{,}5$ & $0$ & $618 \pm 39$ & $386 \pm 16$ \\
 	\hline
 	\end{tabular}
 	\vspace{.1cm}
-	{\footnotesize\\ \textbf{Fonte: Elaborada pelo autor}}
+	{\footnotesize\\ \textbf{Fonte: Elaborada pelos autores}}
 \end{table}
 
 \estrutura\subsection{\esp Busca de perfil}
 
-O cenário de busca de perfil mede a leitura pontual por identificador sob alta concorrência e serve de referência para o custo próprio de cada composição. É o único em que a síncrona superou a orientada a eventos: $56{,}2 \pm 27{,}1$ contra $36{,}5 \pm 3{,}5$ req/s, ambas sem falhas. O desvio elevado na síncrona reflete o ajuste da aplicação durante a coleta: após otimizações de configuração, execuções individuais chegaram a cerca de $74$ req/s.
+O cenário de busca de perfil mede a leitura pontual por identificador sob alta concorrência. É o único em que a síncrona superou a orientada a eventos: $56{,}2 \pm 27{,}1$ contra $36{,}5 \pm 3{,}5$ req/s, ambas sem falhas. O desvio elevado na síncrona reflete o ajuste da aplicação durante a coleta: após otimizações de configuração, execuções individuais chegaram a cerca de $74$ req/s.
 
 \estrutura\subsection{\esp Viralização orgânica}
 
@@ -212,25 +218,27 @@ A viralização orgânica reproduz a escrita de usuários comuns, com grau de sa
 
 \estrutura\subsection{\esp Pico de viralização}
 
-O pico de viralização inverte por completo o resultado anterior. O cenário concentra a carga em 20 celebridades, com 2.000 a 5.000 seguidores cada, e dispara cascatas de compartilhamento de até quatro gerações, situação em que a centralidade de grau dos iniciadores domina o comportamento do sistema.
+O pico de viralização inverte por completo o resultado anterior. O cenário concentra a carga em 20 celebridades, com 2.000 a 5.000 seguidores cada, e dispara cascatas de compartilhamento de até quatro gerações.
 
-A composição síncrona entrou em colapso: a vazão caiu para $5{,}2 \pm 0{,}5$ req/s, a taxa de requisições que falharam subiu para $6{,}84 \pm 1{,}69\%$ e o p95 do tempo de resposta atingiu $29.747{,}7$ ms, junto ao teto de 30 segundos definido como tempo limite pelo simulador de carga. Toda ação de celebridade esgotou esse tempo em todas as execuções. A mediana baixa, em torno de $18$ ms, é enganosa: reflete as leituras rápidas de usuários comuns, enquanto as escritas de alta disseminação travam o sistema. Além disso, o banco relacional continuou gravando transações por $57 \pm 1$ s após o fim da carga, de modo que parte das escritas persistiu depois de o cliente já ter recebido o tempo limite.
+A composição síncrona entrou em colapso: a vazão caiu para $5{,}2 \pm 0{,}5$ req/s, a taxa de requisições que falharam subiu para $6{,}84 \pm 1{,}69\%$ e o p95 do tempo de resposta atingiu $29{.}747{,}7$ ms, junto ao teto de 30 segundos definido como tempo limite pelo simulador de carga. Toda ação de celebridade esgotou esse tempo em todas as execuções. A mediana baixa, em torno de $18$ ms, é enganosa: reflete as leituras rápidas de usuários comuns, enquanto as escritas de alta disseminação travam o sistema. Além disso, o banco relacional continuou gravando transações por $57 \pm 1$ s após o fim da carga, de modo que parte das escritas persistiu depois de o cliente já ter recebido o tempo limite.
 
-A composição orientada a eventos sustentou o mesmo estímulo: $21{,}4 \pm 2{,}3$ req/s e nenhuma falha, pois a resposta ao cliente é desacoplada da gravação no banco de grafos. Ao fim da carga, havia persistido entre oito e nove vezes mais entradas de feed que a síncrona (da ordem de 630 a 710 mil contra cerca de 77 mil) e descartou compartilhamentos repetidos, gravando cada relação uma única vez no banco de grafos. O preço é a consistência eventual: a fila de mensagens atingiu o pico de $618 \pm 39$ mensagens e levou $386 \pm 16$ segundos para ser esvaziada, dentro do mesmo teto de 1,50 CPU. A composição não perde requisições, mas atrasa a atualização do feed.
+A composição orientada a eventos sustentou o mesmo estímulo: $21{,}4 \pm 2{,}3$ req/s e nenhuma falha, pois a resposta ao cliente é desacoplada da gravação no banco de grafos. Ao fim da carga, havia persistido entre oito e nove vezes mais entradas de feed que a síncrona (da ordem de 630 a 710 mil contra cerca de 77 mil) e descartou compartilhamentos repetidos, gravando cada relação uma única vez no banco de grafos. O preço é a consistência eventual: a fila de mensagens atingiu o pico de $618 \pm 39$ mensagens e levou $386 \pm 16$ segundos para ser esvaziada, dentro do mesmo teto de 1,50 CPU.
 
 \estrutura\subsection{\esp Síntese comparativa}
 
 A comparação mostra uma troca de posições conforme a topologia da carga: a composição síncrona lidera na leitura simples e se mantém competitiva na viralização orgânica, mas colapsa no pico; a orientada a eventos é mais lenta nos dois primeiros cenários e é a única a sustentar a vazão sem falhas no pico. As taxas de falha não são diretamente comparáveis, pois na síncrona a saturação aparece como tempo de resposta crescente até o limite de 30 segundos, enquanto na orientada a eventos consultas ao banco de grafos acima de 10 segundos são recusadas como erro. Além disso, a vazão desta última só é interpretável junto ao tempo de drenagem, já que parte do trabalho permanece nas filas após a carga.
 
-Os resultados dialogam com os trabalhos relacionados. Assim como em \citeonline{cabane2024}, a composição síncrona foi mais rápida nos cenários sem pico, o que reforça que o desacoplamento por filas tem custo próprio quando a carga é moderada. A vantagem da composição orientada a eventos surgiu apenas sob alta concentração de grau de saída, condição de estímulo que aquele estudo não explorou. Em relação a \citeonline{kotiranta2022}, a comparação é limitada, pois aquele estudo isolou os bancos de dados, enquanto este avaliou composições completas, nas quais o desempenho do Neo4j se confunde com o da fila e da ingestão em lotes.
+Os resultados dialogam com os trabalhos relacionados. Assim como em \citeonline{cabane2024}, a composição síncrona foi mais rápida nos cenários sem pico, o que indica que o desacoplamento por filas tem custo próprio sob carga moderada. A vantagem da composição orientada a eventos surgiu apenas sob alta concentração de grau de saída, condição de estímulo que aquele estudo não explorou. Já em relação a \citeonline{kotiranta2022} e \citeonline{monteiro2023}, que isolaram os bancos de dados, a comparação é limitada, pois aqui o desempenho do Neo4j se confunde com o da fila e da ingestão em lotes.
 
 \estrutura\section{\esp Considerações finais}
 
-Este trabalho comparou duas formas de construir o \textit{backend} de uma rede social, uma síncrona, baseada em Laravel e MySQL, e outra orientada a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j, submetidas às mesmas cargas em três cenários. Quanto à pergunta de pesquisa, nas condições testadas, o desempenho dependeu não apenas das ferramentas, mas de como cada arquitetura reage à topologia da rede, em especial ao grau de saída de quem inicia as publicações. Com disseminação restrita, a abordagem síncrona teve desempenho igual ou superior; no pico de viralização, quando celebridades disparam compartilhamentos para milhares de seguidores, ela apresentou lentidão extrema e falhas, enquanto a orientada a eventos manteve o atendimento sem erros, ao custo de atualizar o feed em segundo plano. Dado o porte reduzido do experimento, essas observações devem ser confirmadas em ambientes maiores antes de serem generalizadas.
+Este trabalho comparou duas formas de construir o \textit{backend} de uma rede social, uma síncrona, baseada em Laravel e MySQL, e outra orientada a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j, submetidas às mesmas cargas em três cenários. Quanto à pergunta de pesquisa, nas condições testadas, o desempenho dependeu não apenas das ferramentas, mas de como cada arquitetura reage à topologia da rede, em especial ao grau de saída de quem inicia as publicações. Com disseminação restrita, a abordagem síncrona teve desempenho igual ou superior; no pico de viralização, quando celebridades disparam compartilhamentos para milhares de seguidores, ela apresentou lentidão extrema e falhas.
 
-Algumas limitações definem o alcance deste estudo. Os testes foram executados em um único computador, com limite de 1,50 CPU e 3.000 MiB por arquitetura, rede simulada de porte reduzido e rodadas curtas, e a divisão interna de CPU entre aplicação e banco variou entre os modelos. Além disso, a síncrona só responde após gravar os dados, enquanto a orientada a eventos responde ao aceitar o pedido; por isso, seu tempo de resposta deve ser lido junto ao tempo de drenagem das filas.
+Nesse mesmo cenário, a arquitetura orientada a eventos manteve o atendimento sem erros, ao custo de atualizar o feed em segundo plano. Dado o porte reduzido do experimento, essas observações devem ser confirmadas em ambientes maiores antes de serem generalizadas.
 
-Como trabalhos futuros, sugere-se testar estratégias híbridas de entrega de feed, que materializem a linha do tempo apenas para usuários comuns e carreguem sob demanda as postagens de celebridades, e avaliar o escalonamento automático dos processadores de tarefas conforme o tamanho da fila. Também é recomendável repetir os experimentos em ambiente distribuído na nuvem, com rodadas mais longas e análise dos rastros distribuídos.
+Quanto às limitações, os testes foram executados em um único computador, com limite de 1,50 CPU e 3.000 MiB por arquitetura, rede simulada de porte reduzido e rodadas curtas, e a divisão interna de CPU entre aplicação e banco variou entre os modelos. Além disso, a síncrona só responde após gravar os dados, enquanto a orientada a eventos responde ao aceitar o pedido; por isso, seu tempo de resposta deve ser lido junto ao tempo de drenagem das filas.
+
+Como trabalhos futuros, sugere-se testar estratégias híbridas de feed, materializado só para usuários comuns e carregado sob demanda para celebridades, escalar os processadores de tarefas conforme o tamanho da fila e repetir os experimentos na nuvem, com rodadas mais longas e análise de rastros.
 
 \iffalse
 
