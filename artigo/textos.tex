@@ -116,7 +116,7 @@ O ambiente experimental reúne as ferramentas descritas a seguir. A linguagem PH
 
 \estrutura\subsection{\esp Desenho experimental}
 
-O desenho experimental está centrado na simulação de cascatas derivadas de propriedades topológicas de redes sociais. A rede é modelada como um grafo dirigido, e as cascatas partem de usuários com diferentes graus de saída. As duas arquiteturas recebem o mesmo estímulo, produzido pelo k6 e definido por parâmetros como tamanho da rede, distribuição de grau, profundidade máxima da cascata e ritmo de propagação. São coletadas as medidas de desempenho definidas na Seção \ref{subsec:observabilidade}: a latência, resumida nos percentis p50, p95 e p99, e a vazão, além da taxa de erros, da utilização de CPU e de memória, do tamanho do \textit{backlog} e do tempo de drenagem das filas. Os experimentos foram organizados em cenários que variam a concentração de grau de saída dos iniciadores, o tamanho das cascatas e a intensidade do pico, com cerca de 15 testes por cenário.
+O desenho experimental está centrado na simulação de cascatas derivadas de propriedades topológicas de redes sociais. A rede é modelada como um grafo dirigido, e as cascatas partem de usuários com diferentes graus de saída. As duas arquiteturas recebem o mesmo estímulo, produzido pelo k6 e definido por parâmetros como tamanho da rede, distribuição de grau, profundidade máxima da cascata e ritmo de propagação. São coletadas as medidas de desempenho definidas na Seção \ref{subsec:observabilidade}: a latência, resumida nos percentis p50, p95 e p99, e a vazão, além da taxa de erros, da utilização de CPU e de memória, do tamanho do \textit{backlog} e do tempo de drenagem das filas. Os experimentos foram organizados em cenários que variam a concentração de grau de saída dos iniciadores, o tamanho das cascatas e a intensidade do pico. Ao longo da coleta, cada cenário foi executado cerca de 15 vezes, incluindo execuções exploratórias e de ajuste do ambiente.
 
 \estrutura\section{\esp Desenvolvimento}
 
@@ -175,7 +175,7 @@ Foram definidos dois níveis de carga: um nível de estresse (600 usuários virt
 
 \estrutura\section{\esp Resultados comentados e analisados}
 
-Esta seção analisa as três cargas executadas sobre as duas composições. Cada combinação de cenário e arquitetura foi repetida em rodadas curtas de 40 a 66 segundos (quatro na busca de perfil e na viralização orgânica, três no pico de viralização), sobre o mesmo estado salvo do banco, restaurado antes de cada execução. A Tabela \ref{tab:resultados} consolida, por grupo, a média e o desvio-padrão amostral da vazão, do p95 do tempo de resposta, da taxa de falhas, do pico da fila e do tempo de drenagem, medidas definidas na Seção \ref{subsec:observabilidade}. A composição síncrona não possui filas, situação indicada por ``n.a.'' (não se aplica).
+Esta seção analisa as três cargas executadas sobre as duas composições. Das cerca de 15 execuções por cenário, a análise considera apenas as rodadas finais de cada arquitetura (quatro na busca de perfil e na viralização orgânica, três no pico), de 40 a 66 segundos, sobre o mesmo estado do banco, restaurado antes de cada execução. A Tabela \ref{tab:resultados} consolida, por grupo, a média e o desvio-padrão amostral da vazão, do p95 do tempo de resposta, da taxa de falhas, do pico da fila e do tempo de drenagem, medidas definidas na Seção \ref{subsec:observabilidade}. A composição síncrona não possui filas, situação indicada por ``n.a.'' (não se aplica).
 
 \begin{table}[H]
 	\centering
