@@ -64,7 +64,35 @@ Fonte: `summary.json` (k6: `http_reqs.rate`, `http_req_duration.p(95)`, `http_re
 
 - Mesma direção nos três cenários: sync à frente em busca e orgânico; no pico, sync colapsa (p95 no timeout, falhas) e async sustenta ~8× mais vazão, sem falhas, com drenagem longa.
 - Divergências: vazão absoluta maior (hardware diferente); p95 do orgânico quase empatado (artigo: 2147 vs 3584 ms); falhas do sync no pico maiores (11,5% vs 6,8%); drenagens maiores (sync 244 vs 57 s; async 531 vs 386 s); desvios muito menores.
-- Drenagem do sync no pico (~244 s): sem fila; é a espera até as contagens no banco estabilizarem, provavelmente por requisições que estouraram o timeout de 30 s e continuaram gravando (inferido, não verificado).
+- Drenagem do sync no pico (~244 s): ver seção abaixo.
+
+## Investigação: drenagem do sync no pico viral
+
+O sync não tem fila. A drenagem (`wait_drain` em `scripts/viral.sh`) termina quando as contagens no banco ficam iguais entre duas leituras de 5 s. Então os ~244 s são tempo em que o MySQL **continuou gravando depois do fim da carga**.
+
+Evidências (30 runs, `contagens.json`):
+
+- `feed_items` persistidos: 7828 ± 762 no fim da carga → 34979 ± 4466 no final. **~77% das entradas de feed foram gravadas depois do fim da carga.**
+- Persistidos além dos aceitos (2xx vistos pelo k6): +8 ± 2 posts e +15 ± 3 shares por run. Requisições que o cliente contou como falha (timeout de 30 s) **foram gravadas mesmo assim**.
+
+Evidências (Prometheus/cAdvisor, run `viral-sync-smoke-viral_peak-20261212T161215Z`, 16:12–16:18 UTC; 1 run conferido):
+
+- Durante a drenagem, CPU de `api1`/`api2` ~0,01 e do `mysql` ~0,11 (limite 0,50). Ninguém está limitado por CPU; throttling ~0.
+- Escrita do `mysql`: 300–430 IOPS e 4–8 MB/s, constante até o fim (~120 feed_items/s).
+
+Conclusão: as requisições de publicação de nós de alto grau ficam presas no fan-out (`FeedItemRepository`: incremento de `feed_seq` + `INSERT IGNORE` em blocos por seguidor). O k6 desiste em 30 s, mas o PHP-FPM e o MySQL seguem com a transação, e o ritmo é limitado pela escrita em disco. A diferença para o local (57 s) é atribuída ao disco Standard SSD (E4), bem mais lento que o NVMe do notebook (inferido: o teto de ~500 IOPS do E4 vem da documentação da Azure e não foi medido aqui; os 300–430 IOPS observados estão perto dele).
+
+Implicação para o artigo: no pico, a "taxa de falhas" do sync superestima a perda real. Parte do que falhou para o cliente foi gravado, só que tarde e sem confirmação.
+
+## Cuidados para usar estes resultados
+
+- **Ambiente:** VMs D2as_v4 com Standard SSD E4. Não comparar valores absolutos com a execução local. Disco lento pesa mais no sync (gravação linha a linha; ver investigação acima). O seed do MySQL levou 2102 s no bootstrap (`infra/README.md`).
+- **Paralelismo:** sync e async rodaram ao mesmo tempo, com k6 dos dois no mesmo front (B2pts_v2, 1 GiB). CPU do front média ~6%, mas a RAM livre chegou a ~30 MB (com swap). Declarar na metodologia.
+- **Rodadas curtas:** MODE=smoke (40–66 s de carga). A limitação "rodadas curtas" continua valendo.
+- **Latência do async:** mede só o aceite na fila. Ler sempre com pico da fila e drenagem.
+- **Falhas do sync no pico:** são timeouts do cliente (30 s), e parte dessas requisições foi gravada (ver investigação).
+- **Busca com rc=99:** é o threshold `p(95)<500` do k6, não erro de execução.
+- **Causas sem verificação:** o p95 do orgânico quase empatado ainda não foi investigado.
 
 ## Custo (estimado)
 
