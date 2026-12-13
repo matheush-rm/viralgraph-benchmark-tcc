@@ -1,0 +1,364 @@
+{
+    "metrics": {
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "http_timeouts": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "rabbitmq_queue_depth{queue:distribution}": {
+            "value": 4,
+            "min": 0,
+            "max": 4,
+            "thresholds": {
+                "value>=0": false
+            }
+        },
+        "http_req_duration{name:celebrity_share}": {
+            "avg": 1045.3308426261676,
+            "min": 100.713884,
+            "p(50)": 938.021409,
+            "p(95)": 2245.9085686999993,
+            "p(99)": 2858.59179113,
+            "max": 3051.649778,
+            "thresholds": {
+                "p(99)>=0": false
+            }
+        },
+        "http_req_failed{name:celebrity_post}": {
+            "fails": 166,
+            "passes": 0,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "http_req_failed{name:posts_create}": {
+            "passes": 0,
+            "fails": 116,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "count": 55247589,
+            "rate": 995473.0969921541
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1933,
+            "value": 0
+        },
+        "http_req_duration{name:posts_create}": {
+            "p(50)": 779.207676,
+            "p(95)": 2274.7270037499993,
+            "p(99)": 2926.9245662999997,
+            "max": 3005.876818,
+            "avg": 975.0248687155168,
+            "min": 49.545442,
+            "thresholds": {
+                "p(99)>=0": false
+            }
+        },
+        "http_5xx": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:propagation_tree}": {
+            "avg": 380.42751310925917,
+            "min": 7.289679,
+            "p(50)": 273.7172915,
+            "p(95)": 981.2663767499997,
+            "p(99)": 1238.6702972499997,
+            "max": 1621.622108,
+            "thresholds": {
+                "p(99)>=0": false
+            }
+        },
+        "http_req_duration{name:share}": {
+            "p(50)": 859.061459,
+            "p(95)": 2256.608093849998,
+            "p(99)": 2996.8018939999997,
+            "max": 3145.144977,
+            "avg": 921.0698821909091,
+            "min": 13.859201,
+            "thresholds": {
+                "p(99)>=0": false
+            }
+        },
+        "rabbitmq_queue_depth": {
+            "max": 541,
+            "value": 277,
+            "min": 0
+        },
+        "http_req_duration{name:feed}": {
+            "min": 6.58436,
+            "p(50)": 97.914481,
+            "p(95)": 376.98153399999984,
+            "p(99)": 539.87736563,
+            "max": 921.396873,
+            "avg": 137.6381205830188,
+            "thresholds": {
+                "p(99)>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "min": 0.00272,
+            "p(50)": 0.00548,
+            "p(95)": 0.00844,
+            "p(99)": 1.6582870799999998,
+            "max": 15.100041,
+            "avg": 0.06244047801345061
+        },
+        "actions": {
+            "count": 1896,
+            "rate": 34.162884318755054
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 2701.614346159999,
+            "max": 3145.144977,
+            "avg": 565.8789410677695,
+            "min": 6.58436,
+            "p(50)": 393.415015,
+            "p(95)": 1601.7269821999998
+        },
+        "http_req_duration": {
+            "p(50)": 393.415015,
+            "p(95)": 1601.7269821999998,
+            "p(99)": 2701.614346159999,
+            "max": 3145.144977,
+            "avg": 565.8789410677695,
+            "min": 6.58436
+        },
+        "iterations": {
+            "rate": 34.82956507814004,
+            "count": 1933
+        },
+        "vus_max": {
+            "value": 51,
+            "min": 51,
+            "max": 51
+        },
+        "http_reqs": {
+            "rate": 34.82956507814004,
+            "count": 1933
+        },
+        "http_req_failed{name:propagation_tree}": {
+            "passes": 0,
+            "fails": 540,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "http_req_failed{name:celebrity_share}": {
+            "passes": 0,
+            "fails": 214,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "business_ok": {
+            "passes": 1896,
+            "fails": 0,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 1
+        },
+        "http_req_failed{scenario:traffic}": {
+            "passes": 0,
+            "fails": 1896,
+            "thresholds": {
+                "rate<0.20": false
+            },
+            "value": 0
+        },
+        "http_req_waiting": {
+            "p(50)": 392.738688,
+            "p(95)": 1601.6414942,
+            "p(99)": 2701.5117925599993,
+            "max": 3145.050257,
+            "avg": 565.0180297842732,
+            "min": 5.93544
+        },
+        "rabbitmq_queue_depth{queue:posts}": {
+            "value": 277,
+            "min": 0,
+            "max": 277,
+            "thresholds": {
+                "value>=0": false
+            }
+        },
+        "vus": {
+            "max": 51,
+            "value": 6,
+            "min": 1
+        },
+        "http_req_failed{name:share}": {
+            "fails": 330,
+            "passes": 0,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "rabbitmq_queue_total": {
+            "avg": 430.9189189189189,
+            "min": 0,
+            "p(50)": 516,
+            "p(95)": 822,
+            "p(99)": 822,
+            "max": 822,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_sending": {
+            "p(95)": 0.061479999999999896,
+            "p(99)": 3.8578159999999997,
+            "max": 15.421921,
+            "avg": 0.14979719089498209,
+            "min": 0.00844,
+            "p(50)": 0.02456
+        },
+        "checks": {
+            "passes": 2966,
+            "fails": 0,
+            "value": 1
+        },
+        "iteration_duration": {
+            "avg": 738.1249527713396,
+            "min": 68.268873,
+            "p(50)": 575.46203,
+            "p(95)": 1826.4437075999997,
+            "p(99)": 2900.1376145199993,
+            "max": 3405.601976
+        },
+        "http_req_duration{name:celebrity_post}": {
+            "p(50)": 781.8137389999999,
+            "p(95)": 2222.086464,
+            "p(99)": 2975.404137,
+            "max": 3021.722458,
+            "avg": 943.7924022108439,
+            "min": 84.787364,
+            "thresholds": {
+                "p(99)>=0": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 0.0529873998965339,
+            "min": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 1.5518016000000001,
+            "max": 15.029801
+        },
+        "data_sent": {
+            "count": 381202,
+            "rate": 6868.64969835341
+        },
+        "http_req_receiving": {
+            "p(50)": 0.0748,
+            "p(95)": 2.496056,
+            "p(99)": 4.144822079999999,
+            "max": 96.827085,
+            "avg": 0.7111140926021736,
+            "min": 0.01424
+        },
+        "http_req_failed{name:feed}": {
+            "fails": 530,
+            "passes": 0,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "rabbitmq_queue_depth{queue:shares}": {
+            "value": 541,
+            "min": 0,
+            "max": 541,
+            "thresholds": {
+                "value>=0": false
+            }
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "tree 200": {
+                    "name": "tree 200",
+                    "path": "::tree 200",
+                    "id": "cbbfbd4d2c47280681739130cbbdc616",
+                    "passes": 540,
+                    "fails": 0
+                },
+                "tree autor": {
+                    "passes": 540,
+                    "fails": 0,
+                    "name": "tree autor",
+                    "path": "::tree autor",
+                    "id": "d760b84183cc1134423abd43cc1e75e0"
+                },
+                "feed 200": {
+                    "fails": 0,
+                    "name": "feed 200",
+                    "path": "::feed 200",
+                    "id": "2a3c2c61b723f5457936f17befabce0e",
+                    "passes": 530
+                },
+                "feed envelope": {
+                    "id": "f76a3871e34ccba1b3bd15802b3203e5",
+                    "passes": 530,
+                    "fails": 0,
+                    "name": "feed envelope",
+                    "path": "::feed envelope"
+                },
+                "share 202|422": {
+                    "name": "share 202|422",
+                    "path": "::share 202|422",
+                    "id": "4cb58de574f02f8f0ccaaa8179ae40cf",
+                    "passes": 330,
+                    "fails": 0
+                },
+                "posts_create 201": {
+                    "fails": 0,
+                    "name": "posts_create 201",
+                    "path": "::posts_create 201",
+                    "id": "eb89131d691814d493d75837b95eb32a",
+                    "passes": 116
+                },
+                "celebrity_share 202|422": {
+                    "id": "071302088d80dd39c560a7729d404d91",
+                    "passes": 214,
+                    "fails": 0,
+                    "name": "celebrity_share 202|422",
+                    "path": "::celebrity_share 202|422"
+                },
+                "celebrity_post 201": {
+                    "passes": 166,
+                    "fails": 0,
+                    "name": "celebrity_post 201",
+                    "path": "::celebrity_post 201",
+                    "id": "804c1ec68c52ae134649fee0db7d9719"
+                }
+            }
+    }
+}

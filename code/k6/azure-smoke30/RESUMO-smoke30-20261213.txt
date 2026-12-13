@@ -1,0 +1,8 @@
+INVALIDO (100% falha): baseline-sync-smoke-20261212T201438Z
+cen|arq|n|req/s|p95 ms|falha%|pico fila|drenagem s
+baseline|async|30|127.5±4.1|1412.9±65.1|0.0±0.0|n.a.|n.a.
+baseline|sync|30|140.7±5.3|792.6±112.1|0.0±0.0|n.a.|n.a.
+organic|async|30|38.7±3.1|1698.0±209.5|0.0±0.0|574.6±52.1|33.6±3.5
+organic|sync|30|48.1±1.6|1648.8±92.8|0.0±0.0|0.0±0.0|11.6±1.5
+viral_peak|async|30|32.5±1.7|1766.0±210.5|0.0±0.0|760.5±47.3|531.4±43.8
+viral_peak|sync|30|4.1±0.3|29999.9±0.5|11.5±1.4|0.0±0.0|243.5±39.1

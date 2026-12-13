@@ -1,0 +1,6 @@
+2026-12-12T15:28:15Z	rc=0	restore [rep=1 arch=sync scenario=baseline mode=smoke]
+2026-12-12T15:29:08Z	rc=99	baseline [rep=1 arch=sync scenario=baseline mode=smoke]
+2026-12-12T15:29:54Z	rc=0	restore [rep=1 arch=sync scenario=organic mode=smoke]
+2026-12-12T15:32:44Z	rc=0	load organic [rep=1 arch=sync scenario=organic mode=smoke]
+2026-12-12T15:33:32Z	rc=0	restore [rep=1 arch=sync scenario=viral_peak mode=smoke]
+2026-12-12T15:40:35Z	rc=0	load viral_peak [rep=1 arch=sync scenario=viral_peak mode=smoke]

@@ -1,0 +1,8 @@
+[suite] bateria MODE=smoke REPS=1 ARCHS=[sync] SCENARIOS=[baseline] OTEL_ENABLED=0
+[suite] log consolidado: /opt/vbt/code/k6/results/suite-logs/suite-smoke-20261213T001801Z.log
+[suite] == restore [rep=1 arch=sync scenario=baseline mode=smoke]
+[suite] ok: restore [rep=1 arch=sync scenario=baseline mode=smoke]
+[suite] == baseline [rep=1 arch=sync scenario=baseline mode=smoke]
+[suite] FALHA (rc=99): baseline [rep=1 arch=sync scenario=baseline mode=smoke] — veja /opt/vbt/code/k6/results/suite-logs/suite-smoke-20261213T001801Z.log
+[suite] bateria concluída: 1 passos planejados, 1 com falha
+[suite] gere o relatório com: python3 scripts/resultados.py

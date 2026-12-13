@@ -1,0 +1,54 @@
+{
+  "arquitetura": "async",
+  "cenario": "organic",
+  "modo": "smoke",
+  "vus_max": null,
+  "aceitos": {
+    "posts": 116,
+    "shares": 573
+  },
+  "inicio": {
+    "posts": 15003,
+    "shares": 34297,
+    "feed_items": 532820,
+    "tarefas_pendentes": 0,
+    "shares_deduplicados": 0
+  },
+  "fim_carga": {
+    "posts": 15037,
+    "shares": 34378,
+    "feed_items": 533052,
+    "tarefas_pendentes": 31,
+    "shares_deduplicados": 0
+  },
+  "final": {
+    "posts": 15119,
+    "shares": 34855,
+    "feed_items": 535404,
+    "tarefas_pendentes": 0,
+    "shares_deduplicados": 15
+  },
+  "persistidos_fim_carga": {
+    "posts": 34,
+    "shares": 81,
+    "feed_items": 232,
+    "shares_deduplicados": 0
+  },
+  "persistidos_final": {
+    "posts": 116,
+    "shares": 558,
+    "feed_items": 2584,
+    "shares_deduplicados": 15
+  },
+  "drenagem": {
+    "completa": true,
+    "segundos": 32,
+    "segundos_total": 38,
+    "pico_fila_drenagem": 689,
+    "timeout_s": 900,
+    "intervalo_s": 5,
+    "filas_restantes": 0,
+    "pico_fila": 689,
+    "pico_fila_k6": 689
+  }
+}

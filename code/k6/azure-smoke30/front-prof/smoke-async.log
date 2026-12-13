@@ -1,0 +1,16 @@
+[suite] bateria MODE=smoke REPS=1 ARCHS=[async] SCENARIOS=[baseline organic viral_peak] OTEL_ENABLED=0
+[suite] log consolidado: /opt/vbt/code/k6/results/suite-logs/suite-smoke-20261212T152710Z.log
+[suite] == restore [rep=1 arch=async scenario=baseline mode=smoke]
+[suite] ok: restore [rep=1 arch=async scenario=baseline mode=smoke]
+[suite] == baseline [rep=1 arch=async scenario=baseline mode=smoke]
+[suite] FALHA (rc=99): baseline [rep=1 arch=async scenario=baseline mode=smoke] — veja /opt/vbt/code/k6/results/suite-logs/suite-smoke-20261212T152710Z.log
+[suite] == restore [rep=1 arch=async scenario=organic mode=smoke]
+[suite] ok: restore [rep=1 arch=async scenario=organic mode=smoke]
+[suite] == load organic [rep=1 arch=async scenario=organic mode=smoke]
+[suite] ok: load organic [rep=1 arch=async scenario=organic mode=smoke]
+[suite] == restore [rep=1 arch=async scenario=viral_peak mode=smoke]
+[suite] ok: restore [rep=1 arch=async scenario=viral_peak mode=smoke]
+[suite] == load viral_peak [rep=1 arch=async scenario=viral_peak mode=smoke]
+[suite] ok: load viral_peak [rep=1 arch=async scenario=viral_peak mode=smoke]
+[suite] bateria concluída: 3 passos planejados, 1 com falha
+[suite] gere o relatório com: python3 scripts/resultados.py

@@ -1,6 +1,6 @@
 # Bateria Azure: 30 repetições (MODE=smoke), 12–13/12/2026
 
-Experimento extra na nuvem (ver `infra/README.md`). Repete na Azure, com 30 repetições, os mesmos três cenários e o mesmo modo usados na tabela de resultados do artigo. Os dados brutos ficam em `code/k6/results-azure/` (ignorado pelo Git); um pacote com tudo foi gerado à parte (zip).
+Experimento extra na nuvem (ver `infra/README.md`). Repete na Azure, com 30 repetições, os mesmos três cenários e o mesmo modo usados na tabela de resultados do artigo. Resultados versionados em `code/k6/azure-smoke30/` (summary.json, contagens.json, índices da suite, vmstat, CSV, agregador; ver README da pasta). Logs completos do k6 só em `code/k6/results-azure/` (ignorado pelo Git).
 
 ## O que foi rodado
 
@@ -58,7 +58,7 @@ O async é mais lento por repetição por causa da drenagem da fila no `viral_pe
 | Pico viral | sync | 4,1 ± 0,3 | 30000 (timeout) | 11,5 ± 1,4 | 0 | 244 ± 39 |
 | Pico viral | async | 32,5 ± 1,7 | 1766 ± 211 | 0 | 761 ± 47 | 531 ± 44 |
 
-Fonte: `summary.json` (k6: `http_reqs.rate`, `http_req_duration.p(95)`, `http_req_failed.value`) e `contagens.json` (`drenagem.pico_fila`, `drenagem.segundos_total`) de cada run. Agregador: `agg-smoke30.py` (no pacote).
+Fonte: `summary.json` (k6: `http_reqs.rate`, `http_req_duration.p(95)`, `http_req_failed.value`) e `contagens.json` (`drenagem.pico_fila`, `drenagem.segundos_total`) de cada run. Agregador: `code/k6/azure-smoke30/agg-smoke30.py`.
 
 ## Comparação com o artigo (local, 3–4 rodadas)
 
