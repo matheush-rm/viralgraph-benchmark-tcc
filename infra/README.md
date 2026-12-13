@@ -68,14 +68,14 @@ Depois de mudar o código localmente, rode `./scripts/cloud.sh sync` de novo. O 
 |---|---|
 | `vbt-sync` + `vbt-async` ligadas | 2 × US$ 0,121/h (compute) + 2 × US$ 0,005/h (IP de saída) |
 | Discos dos alvos (StandardSSD E4, 32 GB) | ~US$ 3,36/mês cada enquanto existem; `servidores-down.sh` apaga |
-| `vbt-front` | free tier (750 h/mês de B2ats_v2) ⚠️ ver limitações |
-| Disco do front (StandardSSD E4, 32 GB) | ~US$ 3,36/mês (Premium P6 64 GB custou caro sem free tier garantido) |
+| `vbt-front` (B2pts_v2) | free tier (750 h/mês de B2pts_v2) ⚠️ assumed, ver limitações |
+| Disco do front (Premium P6, 64 GB) | benefício de 2 × P6 do free tier (assumed, conforme `infra/azure/env.sh`) |
 
 Rede de segurança: o timer `vbt-auto-deallocate` do front desaloca as VMs pagas todo dia às 06:00 UTC (03:00 em Brasília) se nenhum k6 estiver rodando. Ele usa a managed identity do front, com papel *Virtual Machine Contributor* apenas nas duas VMs pagas. O timer só é instalado com `AUTO_DEALLOCATE=1` (ficou desligado na bateria de 12/12/2026). O timer não remove os IPs de saída; o `cloud.sh status` avisa se algum ficou.
 
 ## Limitações
 
-- ⚠️ Assumed: o benefício gratuito de B2ats_v2 é de 750 h/mês **por subscription**. A `pauta-quente` (B2ats_v2, ligada 24/7) já consome ~744 h. Se for o caso, o front custa ~US$ 0,0132/h (~US$ 10/mês).
+- ⚠️ Assumed: o front usa B2pts_v2 porque as 750 h/mês grátis de B2ats_v2 já são consumidas pela `pauta-quente` (B2ats_v2, ligada 24/7). Não verificado se as horas de B2pts_v2 estão livres.
 - O front gera a carga e é burstable com 1 GiB. Se ele saturar, o gerador vira o gargalo e afeta as duas arquiteturas. O job `host` do Prometheus registra a CPU e a memória da máquina inteira das 3 VMs (`vm=vbt-front`); confira antes de usar uma execução.
 - Disco StandardSSD (E4, até 500 IOPS) é bem mais lento que o NVMe local. Observado no bootstrap: o seed do MySQL levou 2102 s com pressão de I/O em ~60% (`/proc/pressure/io`), contra 79 s do import offline do Neo4j, o que pesa mais na persistência linha a linha do MySQL. Os resultados da nuvem não se comparam em valor absoluto com os locais.
 - Tracing (Jaeger) fica fora por padrão (`OBS_SERVICES`), por causa da memória do front. Para uma rodada de evidência, suba o Jaeger no front e use `OTEL_EXPORTER_OTLP_ENDPOINT=http://10.42.0.4:4318`.
