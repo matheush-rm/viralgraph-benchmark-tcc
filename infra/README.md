@@ -4,7 +4,7 @@ Reproduz a bateria de `code/docs/viralizacao.md` e `code/docs/baseline-user-look
 
 ## Topologia
 
-Região `chilecentral`, grupo de recursos `viralgraph-benchmark-tcc`, VNet `10.42.0.0/24`.
+Região `northcentralus`, grupo de recursos `viralgraph-benchmark-tcc`, VNet `10.42.0.0/24`.
 
 | VM | Tamanho | IP privado | IP público | Papel |
 |---|---|---|---|---|
@@ -12,11 +12,13 @@ Região `chilecentral`, grupo de recursos `viralgraph-benchmark-tcc`, VNet `10.4
 | `vbt-sync` | D2as_v4 (2 vCPU, 8 GB, sem burst) | 10.42.0.5 | só de saída, enquanto ligada | Laravel + MySQL |
 | `vbt-async` | D2as_v4 | 10.42.0.6 | só de saída, enquanto ligada | Hyperf + RabbitMQ + Neo4j |
 
+Bateria de 30 repetições (smoke) documentada em `code/docs/azure-smoke30.md`.
+
 Os limites de CPU e memória de cada stack são os mesmos da execução local (1,5 CPU / ~3 GB, definidos nos `compose*.yaml`).
 
 Por que essa configuração:
 
-- **Região.** A cota regional de vCPU da subscription é 6, e VM desalocada continua contando. Em `southafricanorth` ela já está tomada pelas VMs existentes; `chilecentral` está livre e tem as SKUs abaixo.
+- **Região.** A cota regional de vCPU da subscription é 6, e VM desalocada continua contando. Em `northcentralus` ela fecha exatamente: front B2pts_v2 (2) + 2 alvos D2as_v4 (4); a família DASv4 permite 4 vCPU (conferido em 12/12/2026).
 - **Alvos D2as_v4, não série B.** As VMs B são burstable: os créditos de CPU acabam sob carga contínua e o throttling distorce a medição. A cota da família DASv5 é 0; a DASv4 permite 4 vCPU.
 - **Saída de rede.** VNets novas da Azure não têm acesso de saída padrão. `cloud.sh up` anexa um IP público temporário a cada alvo (US$ 0,005/h), necessário para o build e o pull das imagens; `down` remove esse IP. A entrada continua bloqueada pelo `vbt-target-nsg` (só VNet).
 
@@ -69,7 +71,7 @@ Depois de mudar o código localmente, rode `./scripts/cloud.sh sync` de novo. O 
 | `vbt-front` | free tier (750 h/mês de B2ats_v2) ⚠️ ver limitações |
 | Disco do front (StandardSSD E4, 32 GB) | ~US$ 3,36/mês (Premium P6 64 GB custou caro sem free tier garantido) |
 
-Rede de segurança: o timer `vbt-auto-deallocate` do front desaloca as VMs pagas todo dia às 06:00 UTC (03:00 em Brasília) se nenhum k6 estiver rodando. Ele usa a managed identity do front, com papel *Virtual Machine Contributor* apenas nas duas VMs pagas. O auto-shutdown nativo da Azure não existe em `chilecentral`. O timer não remove os IPs de saída; o `cloud.sh status` avisa se algum ficou.
+Rede de segurança: o timer `vbt-auto-deallocate` do front desaloca as VMs pagas todo dia às 06:00 UTC (03:00 em Brasília) se nenhum k6 estiver rodando. Ele usa a managed identity do front, com papel *Virtual Machine Contributor* apenas nas duas VMs pagas. O timer só é instalado com `AUTO_DEALLOCATE=1` (ficou desligado na bateria de 12/12/2026). O timer não remove os IPs de saída; o `cloud.sh status` avisa se algum ficou.
 
 ## Limitações
 

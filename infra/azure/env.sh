@@ -14,11 +14,11 @@ VBT_SSH_PUBKEY="${VBT_SSH_PUBKEY:-$HOME/.ssh/id_ed25519.pub}"
 
 # nome|tamanho|ip privado|disco GB|sku disco|arquitetura
 # Front em B2pts_v2 (ARM, horas grátis livres) com disco P6 64 GB (benefício de 2 × P6).
-# Alvos em B2ats_v2 (2 vCPU / 1 GiB): limites dos containers reduzidos em front.env, não 1:1
-# com a execução local. A pauta-quente já consome as 750 h grátis de B2ats_v2 (assumed: cobram).
+# Alvos em D2as_v4 (2 vCPU / 8 GB, sem burst): limites dos containers 1:1 com a execução local.
+# Cota: regional 6 vCPU = front 2 + 2 alvos x 2; família DASv4 = 4.
 VBT_FRONT="vbt-front|Standard_B2pts_v2|10.42.0.4|64|Premium_LRS|arm64"
-VBT_SYNC="vbt-sync|Standard_B2ats_v2|10.42.0.5|32|StandardSSD_LRS|amd64"
-VBT_ASYNC="vbt-async|Standard_B2ats_v2|10.42.0.6|32|StandardSSD_LRS|amd64"
+VBT_SYNC="vbt-sync|Standard_D2as_v4|10.42.0.5|32|StandardSSD_LRS|amd64"
+VBT_ASYNC="vbt-async|Standard_D2as_v4|10.42.0.6|32|StandardSSD_LRS|amd64"
 # VMs pagas: as únicas que scripts/cloud.sh liga/desliga.
 VBT_PAID=(vbt-sync vbt-async)
 # Rede de segurança: o timer do front desaloca as pagas às 06:00 UTC (03:00 em Brasília).
