@@ -8,7 +8,7 @@ Região `northcentralus`, grupo de recursos `viralgraph-benchmark-tcc`, VNet `10
 
 | VM | Tamanho | IP privado | IP público | Papel |
 |---|---|---|---|---|
-| `vbt-front` | B2ats_v2 (2 vCPU burstable, 1 GiB + 2 GB de swap) | 10.42.0.4 | fixo, SSH só do IP de quem provisionou | painel, k6, Prometheus/Grafana/cAdvisor, cloudflared, jump host |
+| `vbt-front` | B2pts_v2 (2 vCPU ARM burstable, 1 GiB + 2 GB de swap) | 10.42.0.4 | fixo, SSH só do IP de quem provisionou | painel, k6, Prometheus/Grafana/cAdvisor, cloudflared, jump host |
 | `vbt-sync` | D2as_v4 (2 vCPU, 8 GB, sem burst) | 10.42.0.5 | só de saída, enquanto ligada | Laravel + MySQL |
 | `vbt-async` | D2as_v4 | 10.42.0.6 | só de saída, enquanto ligada | Hyperf + RabbitMQ + Neo4j |
 
