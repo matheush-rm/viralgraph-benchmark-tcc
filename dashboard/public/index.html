@@ -202,7 +202,7 @@
           <p class="mini">Medimos</p>
           <ul class="mlist"><li>pedidos atendidos por segundo</li><li>tempo de espera</li><li>erros</li><li>trabalho acumulado na fila</li></ul>
         </div>
-        <p class="tools reveal"><span>k6</span> simula os usuários · <span>Prometheus</span> e <span>Grafana</span> coletam e exibem · 3 a 4 repetições por cenário</p>
+        <p class="tools reveal"><span>k6</span> simula os usuários · <span>Prometheus</span> e <span>Grafana</span> coletam e exibem</p>
       </div>
     </section>
 
@@ -284,6 +284,28 @@
             <li>Feed híbrido: fila só para posts de celebridades</li>
             <li>Escalar workers automaticamente pelo tamanho da fila</li>
             <li>Testes longos, com redes maiores e tráfego real</li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────── errata -->
+    <section class="slide" id="errata" data-title="Errata">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="eyebrow">Errata do artigo entregue</p>
+          <h2>Correções na metodologia</h2>
+        </div>
+        <div class="two-col reveal">
+          <div class="pane"><h3>Onde se lê</h3><ul class="plain">
+            <li>“Cada execução dura três minutos”</li>
+            <li>“Cada cenário será repetido múltiplas vezes para permitir análise estatística”</li>
+            <li>Rastros distribuídos usados para correlacionar requisições</li>
+          </ul></div>
+          <div class="pane"><h3>Leia-se</h3><ul class="plain">
+            <li>Carga de 40 a 66 s por rodada; com restauração, aquecimento e drenagem, até ≈ 10 min</li>
+            <li>Rodadas repetidas conforme a Tabela de resultados; análise descritiva (média ± desvio-padrão)</li>
+            <li>Rastreamento fora das rodadas medidas, para não disputar a CPU</li>
           </ul></div>
         </div>
       </div>
