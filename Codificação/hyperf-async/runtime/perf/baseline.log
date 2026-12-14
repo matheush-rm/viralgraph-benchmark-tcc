@@ -1,0 +1,132 @@
+$ /home/linuxbrew/.linuxbrew/opt/python@3.13/bin/python3.13 /home/gabigol/viralgraph-benchmark-tcc/code/k6/run.py --base-url http://127.0.0.1:19999 --architecture async --clean --stop-after --config /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/bin/perf/reference.json --output /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/reference
+Executando reference em http://127.0.0.1:19999. Artefatos: /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/reference
+
+=== Desempenho async | invalid ===
+Recursos verificados: 1.50 CPU, 3000 MiB limitados
+Duração de chegadas: 61.5s
+Fluxo          Rota                         Req     Req/s    p50 ms    p95 ms    p99 ms   Falhas  Transp.
+invalidSearch  posts_search                 626      10.2     79.34    640.82    971.92        0        0
+invalidSearch  usuarios_search              626      10.2     72.76    592.34    891.39        0        0
+social         feed                       5,869      95.4   2000.20   2000.97   2002.42    5,609    5,609
+social         posts_create               3,980      64.7    667.92   1987.00   2000.60      195      195
+social         posts_get                  3,785      61.5   2000.45   2001.33   2003.99    3,785    3,695
+validSearch    posts_search               1,353      22.0   2000.24   2000.95   2002.24    1,319    1,319
+validSearch    usuarios_search            1,353      22.0   2000.25   2000.97   2002.72    1,314    1,314
+Ações descartadas pelo gerador: 8,738
+Execução inválida: Gerador não iniciou todas as ações: dropped_iterations > 0.
+Relatório: /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/reference/report.json (invalid)
+ Container tcc-benchmark-async-worker-1 Stopping 
+ Container tcc-benchmark-async-nginx-1 Stopping 
+ Container tcc-benchmark-async-nginx-1 Stopped 
+ Container tcc-benchmark-async-nginx-1 Removing 
+ Container tcc-benchmark-async-nginx-1 Removed 
+ Container tcc-benchmark-async-api2-1 Stopping 
+ Container tcc-benchmark-async-worker-1 Stopped 
+ Container tcc-benchmark-async-worker-1 Removing 
+ Container tcc-benchmark-async-worker-1 Removed 
+ Container tcc-benchmark-async-api2-1 Stopped 
+ Container tcc-benchmark-async-api2-1 Removing 
+ Container tcc-benchmark-async-api2-1 Removed 
+ Container tcc-benchmark-async-api1-1 Stopping 
+ Container tcc-benchmark-async-api1-1 Stopped 
+ Container tcc-benchmark-async-api1-1 Removing 
+ Container tcc-benchmark-async-api1-1 Removed 
+ Container tcc-benchmark-async-rabbitmq-1 Stopping 
+ Container tcc-benchmark-async-neo4j-1 Stopping 
+ Container tcc-benchmark-async-rabbitmq-1 Stopped 
+ Container tcc-benchmark-async-rabbitmq-1 Removing 
+ Container tcc-benchmark-async-rabbitmq-1 Removed 
+ Container tcc-benchmark-async-neo4j-1 Stopped 
+ Container tcc-benchmark-async-neo4j-1 Removing 
+ Container tcc-benchmark-async-neo4j-1 Removed 
+ Volume tcc-benchmark-async_rabbitmq Removing 
+ Volume tcc-benchmark-async_neo4j Removing 
+ Network tcc-benchmark-async_default Removing 
+ Volume tcc-benchmark-async_rabbitmq Removed 
+ Volume tcc-benchmark-async_neo4j Removed 
+ Network tcc-benchmark-async_default Removed 
+
+== reference | invalid | 286.05 req/s ==
+GET pós-criação 200: 0/3785 (0.00%)
+  invalidSearch|posts_search      10.18 req/s p50    79.34 p95   640.82 p99   971.92 falhas 0
+  invalidSearch|usuarios_search    10.18 req/s p50    72.76 p95   592.34 p99   891.39 falhas 0
+  social|feed                     95.43 req/s p50   2000.2 p95  2000.97 p99  2002.42 falhas 5609
+  social|posts_create             64.72 req/s p50   667.92 p95   1987.0 p99   2000.6 falhas 195
+  social|posts_get                61.54 req/s p50  2000.45 p95  2001.33 p99  2003.99 falhas 3785
+  validSearch|posts_search         22.0 req/s p50  2000.24 p95  2000.95 p99  2002.24 falhas 1319
+  validSearch|usuarios_search      22.0 req/s p50  2000.25 p95  2000.97 p99  2002.72 falhas 1314
+  api1      CPU média 0.154/0.2 (77%), saturada 67%, mem máx 203.0 MiB
+  api2      CPU média 0.144/0.2 (72%), saturada 50%, mem máx 197.4 MiB
+  neo4j     CPU média 0.504/0.5 (101%), saturada 100%, mem máx 664.0 MiB
+  nginx     CPU média 0.065/0.1 (65%), saturada 33%, mem máx 19.9 MiB
+  rabbitmq  CPU média 0.061/0.2 (31%), saturada 0%, mem máx 86.4 MiB
+  worker    CPU média 0.010/0.3 (3%), saturada 0%, mem máx 23.1 MiB
+  fila posts: {'samples': 6, 'max': 3979, 'last': 3979, 'avg': 2680.5}
+  fila distribution: {'samples': 6, 'max': 1, 'last': 1, 'avg': 1.0}
+$ /home/linuxbrew/.linuxbrew/opt/python@3.13/bin/python3.13 /home/gabigol/viralgraph-benchmark-tcc/code/k6/run.py --base-url http://127.0.0.1:19999 --architecture async --clean --stop-after --config /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/bin/perf/fanout.json --output /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/fanout
+Executando fanout em http://127.0.0.1:19999. Artefatos: /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/fanout
+
+=== Desempenho async | invalid ===
+Recursos verificados: 1.50 CPU, 3000 MiB limitados
+Duração de chegadas: 61.5s
+Fluxo          Rota                         Req     Req/s    p50 ms    p95 ms    p99 ms   Falhas  Transp.
+invalidSearch  posts_search                 615      10.0     77.39   2000.84   2001.21      138      138
+invalidSearch  usuarios_search              616      10.0     71.30   2000.75   2001.14      133      133
+social         feed                       4,667      75.9   2000.23   2000.96   2002.91    4,499    4,499
+social         posts_create               4,776      77.7    864.09   2000.76   2001.01    1,581    1,581
+social         posts_get                  3,195      52.0   2000.41   2001.14   2005.56    3,195    3,021
+validSearch    posts_search               1,353      22.0   2000.23   2000.99   2002.99    1,300    1,300
+validSearch    usuarios_search            1,353      22.0   2000.26   2000.95   2002.22    1,307    1,307
+Ações descartadas pelo gerador: 7,144
+Execução inválida: Gerador não iniciou todas as ações: dropped_iterations > 0.
+Relatório: /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/fanout/report.json (invalid)
+ Container tcc-benchmark-async-nginx-1 Stopping 
+ Container tcc-benchmark-async-worker-1 Stopping 
+ Container tcc-benchmark-async-worker-1 Stopped 
+ Container tcc-benchmark-async-worker-1 Removing 
+ Container tcc-benchmark-async-worker-1 Removed 
+ Container tcc-benchmark-async-nginx-1 Stopped 
+ Container tcc-benchmark-async-nginx-1 Removing 
+ Container tcc-benchmark-async-nginx-1 Removed 
+ Container tcc-benchmark-async-api2-1 Stopping 
+ Container tcc-benchmark-async-api2-1 Stopped 
+ Container tcc-benchmark-async-api2-1 Removing 
+ Container tcc-benchmark-async-api2-1 Removed 
+ Container tcc-benchmark-async-api1-1 Stopping 
+ Container tcc-benchmark-async-api1-1 Stopped 
+ Container tcc-benchmark-async-api1-1 Removing 
+ Container tcc-benchmark-async-api1-1 Removed 
+ Container tcc-benchmark-async-rabbitmq-1 Stopping 
+ Container tcc-benchmark-async-neo4j-1 Stopping 
+ Container tcc-benchmark-async-rabbitmq-1 Stopped 
+ Container tcc-benchmark-async-rabbitmq-1 Removing 
+ Container tcc-benchmark-async-rabbitmq-1 Removed 
+ Container tcc-benchmark-async-neo4j-1 Stopped 
+ Container tcc-benchmark-async-neo4j-1 Removing 
+ Container tcc-benchmark-async-neo4j-1 Removed 
+ Volume tcc-benchmark-async_neo4j Removing 
+ Volume tcc-benchmark-async_rabbitmq Removing 
+ Network tcc-benchmark-async_default Removing 
+ Volume tcc-benchmark-async_neo4j Removed 
+ Volume tcc-benchmark-async_rabbitmq Removed 
+ Network tcc-benchmark-async_default Removed 
+
+== fanout | invalid | 269.51 req/s ==
+GET pós-criação 200: 0/3195 (0.00%)
+  invalidSearch|posts_search       10.0 req/s p50    77.39 p95  2000.84 p99  2001.21 falhas 138
+  invalidSearch|usuarios_search    10.02 req/s p50     71.3 p95  2000.75 p99  2001.14 falhas 133
+  social|feed                     75.89 req/s p50  2000.23 p95  2000.96 p99  2002.91 falhas 4499
+  social|posts_create             77.66 req/s p50   864.09 p95  2000.76 p99  2001.01 falhas 1581
+  social|posts_get                51.95 req/s p50  2000.41 p95  2001.14 p99  2005.56 falhas 3195
+  validSearch|posts_search         22.0 req/s p50  2000.23 p95  2000.99 p99  2002.99 falhas 1300
+  validSearch|usuarios_search      22.0 req/s p50  2000.26 p95  2000.95 p99  2002.22 falhas 1307
+  api1      CPU média 0.108/0.2 (54%), saturada 50%, mem máx 180.0 MiB
+  api2      CPU média 0.141/0.2 (70%), saturada 67%, mem máx 177.2 MiB
+  neo4j     CPU média 0.508/0.5 (102%), saturada 100%, mem máx 671.0 MiB
+  nginx     CPU média 0.044/0.1 (44%), saturada 17%, mem máx 20.4 MiB
+  rabbitmq  CPU média 0.077/0.2 (39%), saturada 0%, mem máx 90.6 MiB
+  worker    CPU média 0.014/0.3 (5%), saturada 0%, mem máx 23.8 MiB
+  fila posts: {'samples': 6, 'max': 4680, 'last': 4680, 'avg': 3089.7}
+  fila distribution: {'samples': 6, 'max': 1, 'last': 1, 'avg': 1.0}
+
+Resumo: /home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/runtime/perf/20261113T004512Z-baseline/summary.json

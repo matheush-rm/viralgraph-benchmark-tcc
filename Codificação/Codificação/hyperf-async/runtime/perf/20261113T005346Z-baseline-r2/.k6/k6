@@ -1,0 +1,2 @@
+#!/bin/sh
+exec docker run --rm -i --network host -u "$(id -u):$(id -g)" -e CONFIG -e BASE_URL -e SUMMARY_PATH -e CORPUS_DIR -e BENCHMARK_PORT -e REFERENCE_DATE -v "/home/gabigol/viralgraph-benchmark-tcc:/home/gabigol/viralgraph-benchmark-tcc" -w "$PWD" grafana/k6:2.3.0 "$@"

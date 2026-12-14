@@ -1,0 +1,119 @@
+{
+  "created_at": "2026-11-13T00:45:12.904576+00:00",
+  "architecture": "async",
+  "base_url": "http://127.0.0.1:19999",
+  "config": {
+    "seed": 42,
+    "scenario": "reference",
+    "users": 100,
+    "reference_date": "2026-11-08",
+    "rate_scale": 1,
+    "time_scale": 0.3,
+    "preallocated_vus": 20,
+    "max_vus": 500,
+    "request_timeout_ms": 2000,
+    "feed_poll_ms": 100,
+    "feed_wait_ms": 3000,
+    "setup_wait_ms": 10000,
+    "recovery_seconds": 10,
+    "graceful_stop_seconds": 5,
+    "share_fraction": 0.5,
+    "post_fraction": 0.5,
+    "bucket_seconds": 1
+  },
+  "git_commit": "4fea5a15d139578b0b38573d9f568f917fe8f104",
+  "working_tree_dirty": true,
+  "k6_version": "k6 v2.3.0 (commit/e088784614, go1.27.1, linux/amd64)",
+  "script_sha256": "66c67376baeece9335eaf9b29dd5b407f529650f7a8355a97ae7597788e9e468",
+  "dataset": null,
+  "clean": {
+    "requested": true,
+    "status": "succeeded",
+    "commands": [
+      [
+        "docker",
+        "compose",
+        "-p",
+        "tcc-benchmark-async",
+        "-f",
+        "/home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/compose.yaml",
+        "-f",
+        "/home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/compose.benchmark.yaml",
+        "down",
+        "--volumes",
+        "--remove-orphans"
+      ],
+      [
+        "docker",
+        "compose",
+        "-p",
+        "tcc-benchmark-async",
+        "-f",
+        "/home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/compose.yaml",
+        "-f",
+        "/home/gabigol/viralgraph-benchmark-tcc/backends/hyperf-async/compose.benchmark.yaml",
+        "up",
+        "-d",
+        "--build",
+        "--wait",
+        "--wait-timeout",
+        "300"
+      ]
+    ],
+    "started_at": "2026-11-13T00:45:12.909830+00:00",
+    "completed_at": "2026-11-13T00:46:44.646076+00:00",
+    "error": null
+  },
+  "seed": {
+    "requested": false,
+    "status": "not_requested",
+    "counts": null,
+    "duration_ms": null,
+    "tables": null,
+    "error": null
+  },
+  "fanout_probe": {
+    "requested": false,
+    "status": "not_requested"
+  },
+  "shutdown": {
+    "requested": true,
+    "status": "succeeded"
+  },
+  "environment": {
+    "platform": "linux",
+    "backend_images": null,
+    "resource_limits_verified": true,
+    "resources": {
+      "status": "verified",
+      "services": {
+        "nginx": {
+          "cpus": 0.1,
+          "memory_bytes": 67108864
+        },
+        "worker": {
+          "cpus": 0.3,
+          "memory_bytes": 402653184
+        },
+        "api2": {
+          "cpus": 0.2,
+          "memory_bytes": 335544320
+        },
+        "api1": {
+          "cpus": 0.2,
+          "memory_bytes": 335544320
+        },
+        "rabbitmq": {
+          "cpus": 0.2,
+          "memory_bytes": 536870912
+        },
+        "neo4j": {
+          "cpus": 0.5,
+          "memory_bytes": 1468006400
+        }
+      },
+      "total_cpus": 1.5,
+      "total_memory_bytes": 3145728000
+    }
+  }
+}

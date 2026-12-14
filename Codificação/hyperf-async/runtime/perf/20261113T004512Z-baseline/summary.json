@@ -1,0 +1,424 @@
+{
+  "label": "baseline",
+  "created_at": "20261113T004512Z",
+  "scenarios": [
+    {
+      "status": "invalid",
+      "invalid_reasons": [
+        "Gerador não iniciou todas as ações: dropped_iterations > 0."
+      ],
+      "dropped_iterations": 8738,
+      "window_unix_s": [
+        1794530830.379,
+        1794530901.879
+      ],
+      "total_requests": 17592,
+      "total_rps": 286.05,
+      "endpoints": {
+        "invalidSearch|posts_search": {
+          "count": 626,
+          "rps": 10.18,
+          "p50_ms": 79.34,
+          "p95_ms": 640.82,
+          "p99_ms": 971.92,
+          "failed": 0,
+          "status_counts": {
+            "422": 626
+          }
+        },
+        "invalidSearch|usuarios_search": {
+          "count": 626,
+          "rps": 10.18,
+          "p50_ms": 72.76,
+          "p95_ms": 592.34,
+          "p99_ms": 891.39,
+          "failed": 0,
+          "status_counts": {
+            "422": 626
+          }
+        },
+        "social|feed": {
+          "count": 5869,
+          "rps": 95.43,
+          "p50_ms": 2000.2,
+          "p95_ms": 2000.97,
+          "p99_ms": 2002.42,
+          "failed": 5609,
+          "status_counts": {
+            "0": 5609,
+            "200": 260
+          }
+        },
+        "social|posts_create": {
+          "count": 3980,
+          "rps": 64.72,
+          "p50_ms": 667.92,
+          "p95_ms": 1987.0,
+          "p99_ms": 2000.6,
+          "failed": 195,
+          "status_counts": {
+            "201": 3785,
+            "0": 195
+          }
+        },
+        "social|posts_get": {
+          "count": 3785,
+          "rps": 61.54,
+          "p50_ms": 2000.45,
+          "p95_ms": 2001.33,
+          "p99_ms": 2003.99,
+          "failed": 3785,
+          "status_counts": {
+            "404": 90,
+            "0": 3695
+          }
+        },
+        "validSearch|posts_search": {
+          "count": 1353,
+          "rps": 22.0,
+          "p50_ms": 2000.24,
+          "p95_ms": 2000.95,
+          "p99_ms": 2002.24,
+          "failed": 1319,
+          "status_counts": {
+            "200": 34,
+            "0": 1319
+          }
+        },
+        "validSearch|usuarios_search": {
+          "count": 1353,
+          "rps": 22.0,
+          "p50_ms": 2000.25,
+          "p95_ms": 2000.97,
+          "p99_ms": 2002.72,
+          "failed": 1314,
+          "status_counts": {
+            "0": 1314,
+            "200": 39
+          }
+        }
+      },
+      "post_get_after_create": {
+        "count": 3785,
+        "status_200": 0,
+        "ratio_200": 0.0
+      },
+      "containers": {
+        "api1": {
+          "samples": 6,
+          "cpu_limit": 0.2,
+          "cpu_avg": 0.1537,
+          "cpu_p95": 0.2029,
+          "cpu_max": 0.2029,
+          "cpu_avg_of_limit": 0.768,
+          "saturated_fraction": 0.667,
+          "mem_max_mib": 203.0
+        },
+        "api2": {
+          "samples": 6,
+          "cpu_limit": 0.2,
+          "cpu_avg": 0.1442,
+          "cpu_p95": 0.2045,
+          "cpu_max": 0.2056,
+          "cpu_avg_of_limit": 0.721,
+          "saturated_fraction": 0.5,
+          "mem_max_mib": 197.4
+        },
+        "neo4j": {
+          "samples": 6,
+          "cpu_limit": 0.5,
+          "cpu_avg": 0.504,
+          "cpu_p95": 0.5085,
+          "cpu_max": 0.5094,
+          "cpu_avg_of_limit": 1.008,
+          "saturated_fraction": 1.0,
+          "mem_max_mib": 664.0
+        },
+        "nginx": {
+          "samples": 6,
+          "cpu_limit": 0.1,
+          "cpu_avg": 0.0648,
+          "cpu_p95": 0.099,
+          "cpu_max": 0.1006,
+          "cpu_avg_of_limit": 0.648,
+          "saturated_fraction": 0.333,
+          "mem_max_mib": 19.9
+        },
+        "rabbitmq": {
+          "samples": 6,
+          "cpu_limit": 0.2,
+          "cpu_avg": 0.0613,
+          "cpu_p95": 0.1089,
+          "cpu_max": 0.109,
+          "cpu_avg_of_limit": 0.307,
+          "saturated_fraction": 0.0,
+          "mem_max_mib": 86.4
+        },
+        "worker": {
+          "samples": 6,
+          "cpu_limit": 0.3,
+          "cpu_avg": 0.0102,
+          "cpu_p95": 0.0431,
+          "cpu_max": 0.0558,
+          "cpu_avg_of_limit": 0.034,
+          "saturated_fraction": 0.0,
+          "mem_max_mib": 23.1
+        }
+      },
+      "cpu_ranking": [
+        {
+          "service": "neo4j",
+          "cpu_avg_of_limit": 1.008
+        },
+        {
+          "service": "api1",
+          "cpu_avg_of_limit": 0.768
+        },
+        {
+          "service": "api2",
+          "cpu_avg_of_limit": 0.721
+        },
+        {
+          "service": "nginx",
+          "cpu_avg_of_limit": 0.648
+        },
+        {
+          "service": "rabbitmq",
+          "cpu_avg_of_limit": 0.307
+        },
+        {
+          "service": "worker",
+          "cpu_avg_of_limit": 0.034
+        }
+      ],
+      "queues": {
+        "posts": {
+          "samples": 6,
+          "max": 3979,
+          "last": 3979,
+          "avg": 2680.5
+        },
+        "distribution": {
+          "samples": 6,
+          "max": 1,
+          "last": 1,
+          "avg": 1.0
+        }
+      },
+      "scenario": "reference",
+      "runner_exit_code": 99,
+      "sampler_errors": [],
+      "queue_sample_interval_s": 5.0
+    },
+    {
+      "status": "invalid",
+      "invalid_reasons": [
+        "Gerador não iniciou todas as ações: dropped_iterations > 0."
+      ],
+      "dropped_iterations": 7144,
+      "window_unix_s": [
+        1794531058.084,
+        1794531129.584
+      ],
+      "total_requests": 16575,
+      "total_rps": 269.51,
+      "endpoints": {
+        "invalidSearch|posts_search": {
+          "count": 615,
+          "rps": 10.0,
+          "p50_ms": 77.39,
+          "p95_ms": 2000.84,
+          "p99_ms": 2001.21,
+          "failed": 138,
+          "status_counts": {
+            "422": 477,
+            "0": 138
+          }
+        },
+        "invalidSearch|usuarios_search": {
+          "count": 616,
+          "rps": 10.02,
+          "p50_ms": 71.3,
+          "p95_ms": 2000.75,
+          "p99_ms": 2001.14,
+          "failed": 133,
+          "status_counts": {
+            "422": 483,
+            "0": 133
+          }
+        },
+        "social|feed": {
+          "count": 4667,
+          "rps": 75.89,
+          "p50_ms": 2000.23,
+          "p95_ms": 2000.96,
+          "p99_ms": 2002.91,
+          "failed": 4499,
+          "status_counts": {
+            "200": 168,
+            "0": 4499
+          }
+        },
+        "social|posts_create": {
+          "count": 4776,
+          "rps": 77.66,
+          "p50_ms": 864.09,
+          "p95_ms": 2000.76,
+          "p99_ms": 2001.01,
+          "failed": 1581,
+          "status_counts": {
+            "201": 3195,
+            "0": 1581
+          }
+        },
+        "social|posts_get": {
+          "count": 3195,
+          "rps": 51.95,
+          "p50_ms": 2000.41,
+          "p95_ms": 2001.14,
+          "p99_ms": 2005.56,
+          "failed": 3195,
+          "status_counts": {
+            "404": 174,
+            "0": 3021
+          }
+        },
+        "validSearch|posts_search": {
+          "count": 1353,
+          "rps": 22.0,
+          "p50_ms": 2000.23,
+          "p95_ms": 2000.99,
+          "p99_ms": 2002.99,
+          "failed": 1300,
+          "status_counts": {
+            "200": 53,
+            "0": 1300
+          }
+        },
+        "validSearch|usuarios_search": {
+          "count": 1353,
+          "rps": 22.0,
+          "p50_ms": 2000.26,
+          "p95_ms": 2000.95,
+          "p99_ms": 2002.22,
+          "failed": 1307,
+          "status_counts": {
+            "200": 46,
+            "0": 1307
+          }
+        }
+      },
+      "post_get_after_create": {
+        "count": 3195,
+        "status_200": 0,
+        "ratio_200": 0.0
+      },
+      "containers": {
+        "api1": {
+          "samples": 6,
+          "cpu_limit": 0.2,
+          "cpu_avg": 0.1077,
+          "cpu_p95": 0.2023,
+          "cpu_max": 0.2026,
+          "cpu_avg_of_limit": 0.538,
+          "saturated_fraction": 0.5,
+          "mem_max_mib": 180.0
+        },
+        "api2": {
+          "samples": 6,
+          "cpu_limit": 0.2,
+          "cpu_avg": 0.1405,
+          "cpu_p95": 0.2031,
+          "cpu_max": 0.2036,
+          "cpu_avg_of_limit": 0.702,
+          "saturated_fraction": 0.667,
+          "mem_max_mib": 177.2
+        },
+        "neo4j": {
+          "samples": 6,
+          "cpu_limit": 0.5,
+          "cpu_avg": 0.5083,
+          "cpu_p95": 0.5153,
+          "cpu_max": 0.5161,
+          "cpu_avg_of_limit": 1.017,
+          "saturated_fraction": 1.0,
+          "mem_max_mib": 671.0
+        },
+        "nginx": {
+          "samples": 6,
+          "cpu_limit": 0.1,
+          "cpu_avg": 0.044,
+          "cpu_p95": 0.0939,
+          "cpu_max": 0.0971,
+          "cpu_avg_of_limit": 0.44,
+          "saturated_fraction": 0.167,
+          "mem_max_mib": 20.4
+        },
+        "rabbitmq": {
+          "samples": 6,
+          "cpu_limit": 0.2,
+          "cpu_avg": 0.0774,
+          "cpu_p95": 0.143,
+          "cpu_max": 0.1487,
+          "cpu_avg_of_limit": 0.387,
+          "saturated_fraction": 0.0,
+          "mem_max_mib": 90.6
+        },
+        "worker": {
+          "samples": 6,
+          "cpu_limit": 0.3,
+          "cpu_avg": 0.0142,
+          "cpu_p95": 0.0511,
+          "cpu_max": 0.0596,
+          "cpu_avg_of_limit": 0.047,
+          "saturated_fraction": 0.0,
+          "mem_max_mib": 23.8
+        }
+      },
+      "cpu_ranking": [
+        {
+          "service": "neo4j",
+          "cpu_avg_of_limit": 1.017
+        },
+        {
+          "service": "api2",
+          "cpu_avg_of_limit": 0.702
+        },
+        {
+          "service": "api1",
+          "cpu_avg_of_limit": 0.538
+        },
+        {
+          "service": "nginx",
+          "cpu_avg_of_limit": 0.44
+        },
+        {
+          "service": "rabbitmq",
+          "cpu_avg_of_limit": 0.387
+        },
+        {
+          "service": "worker",
+          "cpu_avg_of_limit": 0.047
+        }
+      ],
+      "queues": {
+        "posts": {
+          "samples": 6,
+          "max": 4680,
+          "last": 4680,
+          "avg": 3089.7
+        },
+        "distribution": {
+          "samples": 6,
+          "max": 1,
+          "last": 1,
+          "avg": 1.0
+        }
+      },
+      "scenario": "fanout",
+      "runner_exit_code": 99,
+      "sampler_errors": [],
+      "queue_sample_interval_s": 5.0
+    }
+  ]
+}
