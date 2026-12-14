@@ -12,7 +12,7 @@
   \def\UrlRight{}%
   \urlstyle{same}%
 }
-\AtBeginEnvironment{thebibliography}{\small}
+\AtBeginEnvironment{thebibliography}{\footnotesize\setstretch{0.95}}
 \makeatletter
 \apptocmd{\thebibliography}{\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}{}{}
 \makeatother
@@ -25,7 +25,7 @@
 
 \newcommand{\AutorA}{Gabriel Assunção Costa}
 \newcommand{\funcaoA}{}
-\newcommand{\emailA}{}
+\newcommand{\emailA}{\href{mailto:1471402@pucminas.edu.br}{1471402@pucminas.edu.br}}
 \newcommand{\cursA}{Aluno do curso de Sistemas de Informação}
 \newcommand{\AutorB}{Matheus Henrique Resende Magalhães}
 \newcommand{\funcaoB}{}
@@ -33,7 +33,7 @@
 \newcommand{\cursB}{Aluno do curso de Sistemas de Informação}
 \newcommand{\AutorC}{Bernardo Jeunon de Alencar}
 \newcommand{\funcaoC}{}
-\newcommand{\emailC}{}
+\newcommand{\emailC}{\href{mailto:bernardo.jeunon@pucminas.br}{bernardo.jeunon@pucminas.br}}
 \newcommand{\cursC}{Orientador do trabalho}
 
 \newcommand{\univ}{Pontifícia Universidade Católica de Minas Gerais}
@@ -73,23 +73,23 @@ Instituto de Ciências Exatas e de Informática
 \vspace{1.0cm}
 \begin{flushright}
 \singlespacing
-\normalsize{\AutorA \footnote{\funcaoA \cursA.}} \\
+\normalsize{\AutorA \footnote{\funcaoA \cursA \,-- \emailA . }} \\
 \normalsize{\AutorB \footnote{\funcaoB \cursB \,-- \emailB . }} \\
-\normalsize{\AutorC \footnote{\funcaoC \cursC.}}
+\normalsize{\AutorC \footnote{\funcaoC \cursC \,-- \emailC . }}
 \end{flushright}
 \thispagestyle{empty}
 
 \vspace{1.0cm}
 \begin{abstract}
 \noindent
-Redes sociais podem concentrar grande volume de interações em poucos segundos quando um conteúdo viraliza, sobretudo se a cascata parte de usuários com muitos seguidores. Compreender como o \textit{backend} reage a esses picos ajuda a escolher arquiteturas capazes de manter o serviço disponível. Este trabalho analisa comparativamente duas composições: uma síncrona, com PHP-FPM, Laravel e MySQL, e outra orientada a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j. A rede foi modelada como um grafo dirigido sintético com 10.020 usuários, entre eles 20 celebridades com milhares de seguidores, e o grau de saída dos iniciadores foi tratado como variável controlada. Com o k6, as duas composições foram submetidas, sob o mesmo limite de CPU e memória, a três cenários: busca de perfil, viralização orgânica e pico de viralização. A composição síncrona obteve maior vazão nos cenários sem celebridades, mas, no pico, caiu para 5,2 requisições por segundo, com 6,84 por cento de falhas. A orientada a eventos manteve 21,4 requisições por segundo sem falhas, ao custo de 386 segundos para esvaziar a fila. Os resultados indicam que a adequação de cada arquitetura depende da topologia da carga, e não apenas das tecnologias empregadas.
+Redes sociais podem concentrar grande volume de interações em poucos segundos quando um conteúdo viraliza, sobretudo se a cascata parte de usuários com muitos seguidores. Compreender como o \textit{backend} reage a esses picos ajuda a escolher arquiteturas capazes de manter o serviço disponível. Este trabalho analisa comparativamente duas composições: uma síncrona, com PHP-FPM, Laravel e MySQL, e outra orientada a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j. A rede foi modelada como um grafo dirigido sintético com 10.020 usuários, entre eles 20 celebridades com milhares de seguidores, e o grau de saída dos iniciadores foi tratado como variável controlada. Com o k6, as duas composições foram submetidas, sob o mesmo limite de CPU e memória, a três cenários: busca de perfil, viralização orgânica e pico de viralização. A composição síncrona obteve maior vazão nos cenários sem celebridades, mas, no pico, caiu para 4,1 requisições por segundo, com 11,5 por cento de falhas. A orientada a eventos manteve 32,5 requisições por segundo, com taxa média de falhas inferior a 0,01 por cento, ao custo de 531 segundos para esvaziar a fila. Os resultados indicam que a adequação de cada arquitetura depende da topologia da carga, e não apenas das tecnologias empregadas.
 \\\textbf{\keyword{Palavras-chave:}} teoria dos grafos; arquitetura orientada a eventos; observabilidade; redes sociais; teste de carga.
 \end{abstract}
 
 \selectlanguage{english}
 \begin{abstract}
 \noindent
-Social networks can concentrate a large volume of interactions within a few seconds when content goes viral, especially when the cascade starts from users with many followers. Understanding how the backend reacts to these peaks helps to choose architectures that keep the service available. This work comparatively analyzes two compositions: a synchronous one, based on PHP-FPM, Laravel and MySQL, and an event-driven one, based on Hyperf/Swoole, RabbitMQ and Neo4j. The network was modeled as a synthetic directed graph with 10,020 users, including 20 celebrities with thousands of followers, and the out-degree of the initiators was treated as a controlled variable. Using k6, both compositions were subjected, under the same CPU and memory limit, to three scenarios: profile lookup, organic virality and viral peak. The synchronous composition achieved higher throughput in the scenarios without celebrities, but during the peak it dropped to 5.2 requests per second, with 6.84 percent of failed requests. The event-driven composition sustained 21.4 requests per second without failures, at the cost of 386 seconds to empty its queue. The results indicate that the suitability of each architecture depends on the topology of the load, not only on the technologies employed.
+Social networks can concentrate a large volume of interactions within a few seconds when content goes viral, especially when the cascade starts from users with many followers. Understanding how the backend reacts to these peaks helps to choose architectures that keep the service available. This work comparatively analyzes two compositions: a synchronous one, based on PHP-FPM, Laravel and MySQL, and an event-driven one, based on Hyperf/Swoole, RabbitMQ and Neo4j. The network was modeled as a synthetic directed graph with 10,020 users, including 20 celebrities with thousands of followers, and the out-degree of the initiators was treated as a controlled variable. Using k6, both compositions were subjected, under the same CPU and memory limit, to three scenarios: profile lookup, organic virality and viral peak. The synchronous composition achieved higher throughput in the scenarios without celebrities, but during the peak it dropped to 4.1 requests per second, with 11.5 percent of failed requests. The event-driven composition sustained 32.5 requests per second, with a mean failure rate below 0.01 percent, at the cost of 531 seconds to empty its queue. The results indicate that the suitability of each architecture depends on the topology of the load, not only on the technologies employed.
 \\\textbf{\keyword{Keywords:}} graph theory; event-driven architecture; observability; social networks; load testing.
 \end{abstract}
 

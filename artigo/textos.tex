@@ -16,7 +16,7 @@ O problema consiste em investigar como diferentes arquiteturas \textit{backend} 
 
 A relevância do estudo decorre da escala dessas plataformas: no início de outubro de 2025, havia 5,66 bilhões de identidades de usuários de redes sociais, o equivalente a 68,7\% da população mundial \cite{kemp2025}. Nesse contexto, importa aproximar propriedades estruturais da rede das consequências observáveis na infraestrutura de software. Medidas como alcance, profundidade, largura e velocidade requerem controle conjunto na comparação de cascatas \cite{juul2021}.
 
-O objetivo geral é analisar comparativamente o comportamento de duas composições arquiteturais completas durante a simulação de cascatas de informação associadas à viralização. Para alcançá-lo, são definidos os seguintes objetivos específicos: i) modelar redes e cascatas com diferentes distribuições de conectividade; ii) implementar geradores de carga capazes de reproduzir picos controlados; iii) submeter as duas arquiteturas ao mesmo estímulo; iv) coletar métricas de recursos, latência, vazão, erros, filas e rastreamento distribuído; e v) comparar saturação, degradação e recuperação após o pico.
+O objetivo geral é analisar comparativamente o comportamento de duas composições arquiteturais completas durante a simulação de cascatas de informação associadas à viralização. Para alcançá-lo, são definidos os seguintes objetivos específicos: i) modelar redes e cascatas com diferentes distribuições de conectividade; ii) implementar geradores de carga capazes de reproduzir picos controlados; iii) submeter as duas arquiteturas ao mesmo estímulo; iv) coletar métricas de recursos, latência, vazão, erros e filas; e v) comparar saturação, degradação e recuperação após o pico.
 
 Além desta introdução, a Seção 2 apresenta o referencial teórico; a Seção 3, os trabalhos relacionados; a Seção 4, a metodologia; a Seção 5, o desenvolvimento das composições e do gerador de carga; a Seção 6, os resultados; e a Seção 7, as considerações finais.
 
@@ -91,11 +91,11 @@ Esta seção descreve a classificação da pesquisa, as etapas planejadas, as fe
 
 \estrutura\subsection{\esp Classificação da pesquisa}
 
-A pesquisa é quantitativa, pois mensura variáveis numéricas como latência, vazão e utilização de recursos, resumidas por média e desvio-padrão. Quanto à natureza, trata-se de uma pesquisa aplicada, pois visa gerar conhecimento utilizável na avaliação de sistemas \textit{backend} submetidos a estresse. Quanto aos objetivos, é explicativa, pois busca identificar fatores que determinam o comportamento observado nas arquiteturas. Quanto aos procedimentos técnicos, o trabalho é experimental, pois submete duas composições arquiteturais a condições controladas de estímulo \cite{gil2022,wazlawick2021}.
+A pesquisa é quantitativa, pois mensura variáveis numéricas como latência, vazão e utilização de recursos, apresentadas por média e desvio-padrão. Quanto à natureza, trata-se de uma pesquisa aplicada, pois visa gerar conhecimento utilizável na avaliação de sistemas \textit{backend} submetidos a estresse. Quanto aos objetivos, é explicativa, pois busca identificar fatores que determinam o comportamento observado nas arquiteturas. Quanto aos procedimentos técnicos, o trabalho é experimental, pois submete duas composições arquiteturais a condições controladas de estímulo \cite{gil2022,wazlawick2021}.
 
 \estrutura\subsection{\esp Etapas da pesquisa}
 
-A pesquisa foi conduzida em cinco etapas, apresentadas na Figura \ref{fig:fluxograma-metodologia}.
+A pesquisa foi conduzida em quatro etapas, apresentadas na Figura \ref{fig:fluxograma-metodologia}.
 
 % Figura 1 - Fluxograma das Etapas
 \begin{figure}[htbp]
@@ -104,12 +104,11 @@ A pesquisa foi conduzida em cinco etapas, apresentadas na Figura \ref{fig:fluxog
 	\label{fig:fluxograma-metodologia}
 	\vspace{-0.3cm}
 	\begin{tikzpicture}[node distance=0.45cm, every node/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, execute at begin node=\setstretch{1}, text width=2.35cm, minimum height=1.1cm}, seta/.style={-latex, thick}]
-		\node (e1) {Levantamento bibliográfico e fundamentação};
-		\node[right=of e1] (e2) {Modelagem da rede e das cascatas};
-		\node[right=of e2] (e3) {Implementação das arquiteturas e da carga};
-		\node[right=of e3] (e4) {Execução dos experimentos e coleta};
-		\node[right=of e4] (e5) {Análise comparativa dos resultados};
-		\draw[seta] (e1) -- (e2); \draw[seta] (e2) -- (e3); \draw[seta] (e3) -- (e4); \draw[seta] (e4) -- (e5);
+		\node (e1) {Modelagem da rede e das cascatas};
+		\node[right=of e1] (e2) {Implementação das arquiteturas e da carga};
+		\node[right=of e2] (e3) {Execução dos experimentos e coleta};
+		\node[right=of e3] (e4) {Análise comparativa dos resultados};
+		\draw[seta] (e1) -- (e2); \draw[seta] (e2) -- (e3); \draw[seta] (e3) -- (e4);
 	\end{tikzpicture}
 	\vspace{0.2cm}
 	
@@ -122,9 +121,9 @@ A linguagem PHP foi adotada nas duas composições pela familiaridade dos autore
 
 \estrutura\subsection{\esp Desenho experimental}
 
-O desenho experimental está centrado na simulação de cascatas derivadas de propriedades topológicas de redes sociais. A rede é modelada como um grafo dirigido, e as cascatas partem de usuários com diferentes graus de saída. As duas arquiteturas recebem o mesmo estímulo, produzido pelo k6, e são coletadas as medidas definidas na Seção \ref{subsec:observabilidade}, além da taxa de falhas. Foram avaliados os cenários de busca de perfil, viralização orgânica e pico de viralização. Cada combinação de cenário e arquitetura foi executada 30 vezes, totalizando 180 execuções válidas. Os indicadores de cada grupo são apresentados pela média e pelo desvio-padrão amostral.
+O desenho experimental está centrado na simulação de cascatas derivadas de propriedades topológicas de redes sociais. A rede é modelada como um grafo dirigido, e as cascatas partem de usuários com diferentes graus de saída. As duas arquiteturas recebem o mesmo estímulo produzido pelo k6, e são coletadas métricas de recursos, latência, vazão, falhas, filas e drenagem; o rastreamento distribuído não foi coletado, pois sua instrumentação permaneceu desligada nas medições. Foram avaliados os cenários de busca de perfil, viralização orgânica e pico de viralização. Cada combinação de cenário e arquitetura foi executada 30 vezes, totalizando 180 execuções válidas. Os indicadores de cada grupo são apresentados pela média e pelo desvio-padrão amostral. Para comparar vazão e p95 entre as arquiteturas em cada cenário, aplicou-se o teste \textit{t} de Welch bicaudal, com intervalo de confiança de 95\% para a diferença de médias e $d$ de Cohen. A diferença é definida como orientada a eventos menos síncrona. As falhas são apresentadas como proporções, sem aplicar esse modelo contínuo, e fila e drenagem permanecem descritivas, pois a fila é exclusiva da arquitetura orientada a eventos.
 
-Os dados são produzidos por um gerador próprio, escrito em Python e determinístico: com a mesma semente (42), ele cria os mesmos usuários, relações, cascatas e feeds para as duas composições. O número de seguidores dos usuários comuns segue uma distribuição de Zipf truncada entre 1 e 30, e o das 20 celebridades é dado por $2.000 + 3.000/r$, em que $r$ é a posição da celebridade no ranking, o que resulta em valores de 5.000 a 2.150. A rede foi limitada a cerca de 10 mil usuários porque redes maiores tornariam a carga e a restauração dos bancos pesadas demais para uma única máquina. Como os seguidores das celebridades são sorteados entre os usuários comuns, esse intervalo faz cada celebridade alcançar diretamente de 21\% a 50\% da rede, uma centralidade muito superior à dos demais usuários. As cascatas são expandidas em largura a partir do autor, com probabilidade de compartilhamento de 3\% entre seguidores de celebridades, 25\% entre seguidores de usuários comuns e 12\% nos níveis seguintes. O gerador, os scripts de carga e as configurações dos experimentos estão disponíveis no repositório público do trabalho\footnote{Disponível em: \url{https://github.com/matheush-rm/viralgraph-benchmark-tcc}.}.
+Os dados são produzidos por um gerador próprio, escrito em Python e determinístico: com a mesma semente (42), ele cria os mesmos usuários, relações, cascatas e feeds para as duas composições. O número de seguidores dos usuários comuns segue uma distribuição de Zipf truncada entre 1 e 30, e o das 20 celebridades é dado por $2.000 + 3.000/r$, em que $r$ é a posição da celebridade no ranking, o que resulta em valores de 5.000 a 2.150. A rede foi limitada a cerca de 10 mil usuários porque volumes maiores ampliariam o tempo e o custo operacional da carga e da restauração dos bancos dentro dos recursos provisionados nas VMs Azure e da duração da bateria. Como os seguidores das celebridades são sorteados entre os usuários comuns, esse intervalo faz cada celebridade alcançar diretamente de 21\% a 50\% da rede, uma centralidade muito superior à dos demais usuários. As cascatas são expandidas em largura a partir do autor, com probabilidade de compartilhamento de 3\% entre seguidores de celebridades, 25\% entre seguidores de usuários comuns e 12\% nos níveis seguintes. O gerador, os scripts de carga e as configurações dos experimentos estão disponíveis no repositório público do trabalho\footnote{Disponível em: \url{https://github.com/gabriel777assuncao/viralgraph-stress-scenarios}.}.
 
 \estrutura\section{\esp Desenvolvimento}
 
@@ -159,7 +158,7 @@ A composição síncrona utiliza Laravel 12 sobre PHP 8.4 e MySQL 8.0. Publicaç
 
 \estrutura\subsection{\esp Geração de carga e procedimento experimental}
 
-A carga é produzida pelo k6 no modo \textit{smoke}. Cada usuário virtual envia a próxima requisição depois de receber a resposta da anterior, com pausa de 50 a 250 ms. A busca de perfil, composta apenas por consultas a \texttt{GET /usuarios/\{id\}}, dura aproximadamente 40 segundos. A viralização orgânica também dura aproximadamente 40 segundos e combina 70\% de leituras com 30\% de escritas de usuários comuns. O pico de viralização dura aproximadamente 55 segundos e percorre as fases de aquecimento, pico de centralidade com ações de celebridades, saturação e resfriamento com leituras. Em todos os casos, os posts populares são selecionados com maior frequência.
+A carga é produzida pelo k6 no modo \textit{smoke}. Cada usuário virtual envia a próxima requisição depois de receber a resposta da anterior, com pausa de 50 a 250 ms. A busca de perfil, composta apenas por consultas a \texttt{GET /usuarios/\{id\}}, sobe de 0 a 80 usuários virtuais em 10 s, mantém 80 por 25 s e reduz a carga a zero em 5 s, totalizando aproximadamente 40 s. A viralização orgânica sobe de 0 a 50 usuários virtuais em 20 s e mantém esse nível por mais 20 s; nesse período, combina 70\% de leituras com 30\% de escritas de usuários comuns. O pico de viralização sobe de 0 a 10 usuários virtuais em 10 s, atinge 50 em mais 15 s, mantém 50 por 15 s, reduz para 5 em 2 s e mantém 5 por 13 s. Assim, dura aproximadamente 55 s e percorre as fases de aquecimento, pico de centralidade com ações de celebridades, saturação e resfriamento com leituras. Em todos os casos, os posts populares são selecionados com maior frequência.
 
 \begin{quadro}[htbp]
     \centering
@@ -179,11 +178,11 @@ A carga é produzida pelo k6 no modo \textit{smoke}. Cada usuário virtual envia
 
 A bateria foi executada entre 12 e 13 de dezembro de 2026 na região \textit{North Central US} da Azure. O gerador de carga, o Prometheus, o Grafana e o cAdvisor executaram na VM \texttt{vbt-front} (Standard\_B2pts\_v2, duas vCPUs ARM, 1 GiB de memória e 2 GiB de \textit{swap}). As arquiteturas foram executadas simultaneamente, cada uma em uma VM dedicada Standard\_D2as\_v4, com duas vCPUs AMD, 8 GiB de memória e SSD Standard de 32 GB: \texttt{vbt-sync} para Laravel e MySQL, e \texttt{vbt-async} para Hyperf, RabbitMQ e Neo4j. Os contêineres mantiveram os limites de aproximadamente 1,50 CPU por composição. O monitoramento do gerador apontou CPU média próxima de 6\%, embora a memória livre mínima tenha sido de aproximadamente 30 MB; assim, não foi identificado gargalo de CPU no gerador.
 
-Em cada repetição, o banco era restaurado a partir do \textit{snapshot} limpo da massa determinística de semente 42, a aplicação era aquecida somente com leituras e a carga era aplicada. Após o término da carga, o procedimento aguardava filas vazias e contagens estáveis, por no máximo 900 segundos, e registrava as métricas do k6 e as contagens diretas nos bancos. Como a resposta da composição orientada a eventos mede o aceite na fila, a persistência final foi avaliada também pelo pico e pelo tempo de drenagem. Foram realizadas 181 tentativas: 180 compõem a amostra, com 30 execuções válidas para cada cenário e arquitetura. Uma tentativa de busca de perfil na composição síncrona foi invalidada antes da carga efetiva porque a restauração deixou um contêiner indisponível; ela registrou 100\% de falhas, foi excluída e substituída por nova repetição. As falhas de requisição observadas nas 180 execuções válidas foram mantidas nos cálculos.
+Em cada repetição, o banco era restaurado a partir do \textit{snapshot} limpo da massa determinística de semente 42, a aplicação era aquecida somente com leituras e a carga era aplicada. Após o término da carga, o procedimento aguardava filas vazias e contagens estáveis, por no máximo 900 segundos, e registrava as métricas do k6 e as contagens diretas nos bancos. Como a resposta da composição orientada a eventos mede o aceite na fila, a persistência final foi avaliada também pelo pico e pelo tempo de drenagem. Foram realizadas 180 execuções válidas, com 30 repetições para cada cenário e arquitetura. As falhas de requisição observadas nessas execuções foram mantidas nos cálculos.
 
 \estrutura\section{\esp Resultados comentados e analisados}
 
-Esta seção apresenta os resultados da bateria executada na Azure. Foram analisadas 180 execuções válidas, distribuídas em 30 repetições para cada combinação de cenário e arquitetura. Uma tentativa adicional foi descartada por falha na restauração do ambiente e substituída antes da agregação, conforme descrito na metodologia. A Tabela \ref{tab:resultados} consolida a média e o desvio-padrão amostral da vazão, do percentil 95 do tempo de resposta, da taxa de falhas, do pico da fila e do tempo de drenagem. A composição síncrona não possui fila, o que é indicado por zero nos cenários com escrita e por ``n.a.'' (não se aplica) no cenário exclusivo de leitura.
+Esta seção apresenta os resultados da bateria executada na Azure. Foram analisadas 180 execuções válidas, distribuídas em 30 repetições para cada combinação de cenário e arquitetura. A Tabela \ref{tab:resultados} consolida a média e o desvio-padrão amostral da vazão, do percentil 95 do tempo de resposta, da taxa de falhas, do pico da fila e do tempo de drenagem. A composição síncrona não possui fila, o que é indicado por zero nos cenários com escrita e por ``n.a.'' (não se aplica) no cenário exclusivo de leitura.
 
 \begin{table}[htbp]
 	\centering
@@ -208,19 +207,44 @@ Esta seção apresenta os resultados da bateria executada na Azure. Foram analis
 	{\footnotesize\\ \textbf{Fonte: Elaborada pelos autores a partir das métricas do k6 e das contagens diretas nos bancos de dados.}}
 \end{table}
 
+A Tabela \ref{tab:inferencial} complementa a descrição com as comparações entre arquiteturas. Nela, valores positivos indicam média maior na composição orientada a eventos, pois a diferença foi calculada como eventos menos síncrona. Os intervalos e os testes referem-se apenas a vazão e p95; as falhas, a fila e a drenagem mantêm o tratamento descritivo definido na metodologia.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Comparações inferenciais entre arquiteturas (eventos $-$ síncrona; $n=30$ por grupo)}
+	\vspace{-0.3cm}
+	\label{tab:inferencial}
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabular}{l|c|c|c}
+	\hline
+	\textbf{Cenário e métrica} & \shortstack{\textbf{Diferença e}\\\textbf{IC de 95\%}} & \shortstack{\textbf{Teste de Welch}\\\textbf{$t$(gl); $p$}} & \textbf{$d$ de Cohen} \\
+	\hline
+	\shortstack[l]{Busca de perfil\\Vazão (req/s)} & \shortstack{$-13{,}18$\\$[-15{,}63; -10{,}73]$} & $-10{,}78(55{,}0); <0{,}001$ & $-2{,}78$ \\
+	\shortstack[l]{Busca de perfil\\p95 (ms)} & \shortstack{$+620{,}33$\\$[572{,}70; 667{,}97]$} & $26{,}20(46{,}5); <0{,}001$ & $6{,}77$ \\
+	\shortstack[l]{Viralização orgânica\\Vazão (req/s)} & \shortstack{$-9{,}40$\\$[-10{,}68; -8{,}13]$} & $-14{,}88(44{,}2); <0{,}001$ & $-3{,}84$ \\
+	\shortstack[l]{Viralização orgânica\\p95 (ms)} & \shortstack{$+49{,}25$\\$[-35{,}33; 133{,}83]$} & $1{,}18(40{,}0); 0{,}246$ & $0{,}30$ \\
+	\shortstack[l]{Pico de viralização\\Vazão (req/s)} & \shortstack{$+28{,}44$\\$[27{,}80; 29{,}08]$} & $90{,}48(30{,}6); <0{,}001$ & $23{,}36$ \\
+	\shortstack[l]{Pico de viralização\\p95 (ms)} & \shortstack{$-28{.}233{,}93$\\$[-28{.}312{,}54; -28{.}155{,}31]$} & $-734{,}54(29{,}0); <0{,}001$ & $-189{,}66$ \\
+	\hline
+	\end{tabular}
+	\vspace{.1cm}
+	{\footnotesize\\ \textbf{Fonte: Elaborada pelos autores a partir das 180 execuções válidas.}}
+\end{table}
+
 \estrutura\subsection{\esp Busca de perfil}
 
-O cenário de busca de perfil mede a leitura pontual por identificador sob alta concorrência. A composição síncrona alcançou $140{,}7 \pm 5{,}3$ req/s, acima dos $127{,}5 \pm 4{,}1$ req/s da composição orientada a eventos. O p95 também foi menor na síncrona, $792{,}6 \pm 112{,}1$ ms contra $1{.}412{,}9 \pm 65{,}1$ ms. As 30 execuções válidas de ambos os grupos não registraram falhas. Esses resultados descrevem o cenário de leitura sob as configurações e a infraestrutura empregadas, sem incluir operações de escrita ou distribuição para seguidores.
+O cenário de busca de perfil mede a leitura pontual por identificador sob alta concorrência. A composição síncrona alcançou $140{,}7 \pm 5{,}3$ req/s, acima dos $127{,}5 \pm 4{,}1$ req/s da composição orientada a eventos. O p95 também foi menor na síncrona, $792{,}6 \pm 112{,}1$ ms contra $1{.}412{,}9 \pm 65{,}1$ ms. As 30 execuções válidas de ambos os grupos não registraram falhas. As comparações de vazão e p95 da Tabela \ref{tab:inferencial} indicaram diferenças entre as médias ($p<0{,}001$ em ambos os casos). Esses resultados descrevem o cenário de leitura sob as configurações e a infraestrutura empregadas, sem incluir operações de escrita ou distribuição para seguidores.
 
 \estrutura\subsection{\esp Viralização orgânica}
 
-A viralização orgânica reproduz a escrita de usuários comuns, com grau de saída baixo, em rampa suave e sem a participação de celebridades. A composição síncrona apresentou $48{,}1 \pm 1{,}6$ req/s, enquanto a orientada a eventos registrou $38{,}7 \pm 3{,}1$ req/s. Os p95 foram próximos, $1{.}648{,}8 \pm 92{,}8$ ms e $1{.}698{,}0 \pm 209{,}5$ ms, respectivamente, e as médias de falhas arredondaram para $0{,}0\%$ nos dois grupos. Na arquitetura orientada a eventos, o pico médio da fila foi de $574{,}6 \pm 52{,}1$ mensagens e a drenagem exigiu $33{,}6 \pm 3{,}5$ s; na síncrona, sem fila intermediária, as contagens estabilizaram após $11{,}6 \pm 1{,}5$ s.
+A viralização orgânica reproduz a escrita de usuários comuns, com grau de saída baixo, em rampa suave e sem a participação de celebridades. A composição síncrona apresentou $48{,}1 \pm 1{,}6$ req/s, enquanto a orientada a eventos registrou $38{,}7 \pm 3{,}1$ req/s. Os p95 foram próximos, $1{.}648{,}8 \pm 92{,}8$ ms e $1{.}698{,}0 \pm 209{,}5$ ms, respectivamente, e as médias de falhas arredondaram para $0{,}0\%$ nos dois grupos. A diferença de vazão foi observada no teste de Welch ($p<0{,}001$), mas a diferença de p95 não foi detectada nas rodadas obtidas ($p=0{,}246$). Na arquitetura orientada a eventos, o pico médio da fila foi de $574{,}6 \pm 52{,}1$ mensagens e a drenagem exigiu $33{,}6 \pm 3{,}5$ s; na síncrona, sem fila intermediária, as contagens estabilizaram após $11{,}6 \pm 1{,}5$ s.
 
 \estrutura\subsection{\esp Pico de viralização}
 
 O pico de viralização concentra a carga em ações de celebridades com milhares de seguidores e em cascatas de compartilhamento. Nesse cenário, a composição síncrona registrou $4{,}1 \pm 0{,}3$ req/s, p95 de $29{.}999{,}9 \pm 0{,}5$ ms e taxa de falhas de $11{,}5 \pm 1{,}4\%$. O p95 coincide, na prática, com o tempo limite de 30 segundos do simulador, o que evidencia que parte das solicitações atingiu o limite no cliente. Depois da carga, as contagens da síncrona ainda levaram $243{,}5 \pm 39{,}1$ s para se estabilizar.
 
-A composição orientada a eventos atingiu $32{,}5 \pm 1{,}7$ req/s e p95 de $1{.}766{,}0 \pm 210{,}5$ ms. A média de falhas foi inferior a $0{,}01\%$, embora a precisão exibida na Tabela \ref{tab:resultados} a arredonde para $0{,}0\%$. Como a resposta é devolvida quando a mensagem é aceita na fila, esse tempo de resposta não equivale ao tempo de persistência. O pico médio foi de $760{,}5 \pm 47{,}3$ mensagens, e a drenagem posterior levou $531{,}4 \pm 43{,}8$ s. Assim, a maior vazão observada no pico está associada ao adiamento de parte do processamento para depois do término da carga.
+A composição orientada a eventos atingiu $32{,}5 \pm 1{,}7$ req/s e p95 de $1{.}766{,}0 \pm 210{,}5$ ms. A média de falhas foi inferior a $0{,}01\%$, embora a precisão exibida na Tabela \ref{tab:resultados} a arredonde para $0{,}0\%$. A Tabela \ref{tab:inferencial} mostra diferenças de vazão e p95 entre as arquiteturas nesse cenário ($p<0{,}001$ nos dois indicadores). Como a resposta é devolvida quando a mensagem é aceita na fila, esse tempo de resposta não equivale ao tempo de persistência. O pico médio foi de $760{,}5 \pm 47{,}3$ mensagens, e a drenagem posterior levou $531{,}4 \pm 43{,}8$ s. Assim, a maior vazão observada no pico está associada ao adiamento de parte do processamento para depois do término da carga.
 
 \estrutura\subsection{\esp Síntese comparativa}
 
@@ -233,11 +257,11 @@ Os resultados são específicos ao dataset de semente 42, ao modo \textit{smoke}
 
 Este trabalho comparou duas formas de construir o \textit{backend} de uma rede social, uma síncrona, baseada em Laravel e MySQL, e outra orientada a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j, submetidas às mesmas cargas em três cenários. Quanto à pergunta de pesquisa, nas condições testadas, o desempenho dependeu não apenas das ferramentas, mas de como cada arquitetura reage à topologia da rede, em especial ao grau de saída de quem inicia as publicações. Com disseminação restrita, a abordagem síncrona teve desempenho igual ou superior; no pico de viralização, quando celebridades disparam compartilhamentos para milhares de seguidores, ela apresentou lentidão extrema e falhas.
 
-Nesse mesmo cenário, a arquitetura orientada a eventos manteve o atendimento sem erros, ao custo de atualizar o feed em segundo plano. Dado o porte reduzido do experimento, essas observações devem ser confirmadas em ambientes maiores antes de serem generalizadas.
+Nesse mesmo cenário, a arquitetura orientada a eventos manteve $32{,}5$ req/s, p95 de $1{.}766{,}0$ ms e taxa média de falhas inferior a $0{,}01\%$, ao custo de atualizar o feed em segundo plano. A fila alcançou, em média, $760{,}5$ mensagens e exigiu $531{,}4$ s para drenagem. Dado o porte e as condições controladas do experimento, essas observações devem ser confirmadas em ambientes maiores antes de serem generalizadas.
 
-Quanto às limitações, os testes foram executados em um único computador, com limite de 1,50 CPU e 3.000 MiB por arquitetura, rede simulada de porte reduzido e rodadas curtas, e a divisão interna de CPU entre aplicação e banco variou entre os modelos. Além disso, a síncrona só responde após gravar os dados, enquanto a orientada a eventos responde ao aceitar o pedido; por isso, seu tempo de resposta deve ser lido junto ao tempo de drenagem das filas.
+Quanto às limitações, a bateria foi distribuída em três VMs Azure: uma para geração de carga e observabilidade, uma para a composição síncrona e outra para a orientada a eventos. Os limites de aproximadamente 1,50 CPU e 3.000 MiB por composição permaneceram como condições experimentais, assim como a rede de porte reduzido, as rodadas curtas e a divisão interna de CPU entre aplicação e banco, que variou entre os modelos. Além disso, a síncrona só responde após gravar os dados, enquanto a orientada a eventos responde ao aceitar o pedido; por isso, seu tempo de resposta deve ser lido junto ao tempo de drenagem das filas. O rastreamento distribuído permaneceu desligado e não foi coletado nas medições, para não interferir nas métricas de desempenho.
 
-Como trabalhos futuros, sugere-se testar estratégias híbridas de feed, materializado só para usuários comuns e carregado sob demanda para celebridades, escalar os processadores de tarefas conforme o tamanho da fila e repetir os experimentos na nuvem, com rodadas mais longas e análise de rastros.
+Como trabalhos futuros, sugere-se testar estratégias híbridas de feed, materializado só para usuários comuns e carregado sob demanda para celebridades, escalar os processadores de tarefas conforme o tamanho da fila e realizar rodadas mais longas. Também é pertinente habilitar o rastreamento distribuído em experimentos específicos para investigar seu custo e impacto, pois ele não foi habilitado nem coletado nas medições atuais.
 
 \iffalse
 
