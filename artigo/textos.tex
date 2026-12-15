@@ -93,7 +93,7 @@ A pesquisa é quantitativa, pois mensura variáveis numéricas como latência, v
 
 A pesquisa foi conduzida em quatro etapas sucessivas: modelagem da rede e das cascatas, implementação das arquiteturas e da carga, execução dos experimentos com coleta das métricas e análise comparativa dos resultados.
 
-\estrutura\subsection{\esp Ferramentas e tecnologias}
+\estrutura\subsection{\esp Ambiente de desenvolvimento}
 
 A linguagem PHP foi adotada nas duas composições pela familiaridade dos autores com seu ecossistema, o que também mantém a mesma linguagem nos dois lados da comparação, de modo que as diferenças observadas decorram da arquitetura. Na orientada a eventos, o Hyperf foi escolhido por ser um \textit{framework} voltado a sistemas de alto desempenho: executado sobre o Swoole, atende muitas requisições simultâneas por meio de corrotinas e já oferece clientes compatíveis com o RabbitMQ \cite{hyperf2026}, intermediário de mensagens com confirmação de entrega \cite{rabbitmq2026}. O Neo4j foi adotado por ser um banco orientado a grafos, que armazena usuários, posts e relações como nós e conexões, a mesma estrutura com que a rede é modelada \cite{neo4j2026}. O k6 descreve a carga em código e reproduz as mesmas fases em todas as execuções; Prometheus, Grafana e OpenTelemetry formam a plataforma de observabilidade; e o Docker isola os componentes e aplica os limites de CPU e memória.
 
@@ -163,7 +163,7 @@ A bateria foi executada entre 12 e 13 de dezembro de 2026 na região \textit{Nor
 
 Em cada repetição, o banco era restaurado a partir do \textit{snapshot} limpo da massa determinística de semente 42, a aplicação era aquecida somente com leituras e a carga era aplicada. Após o término da carga, o procedimento aguardava filas vazias e contagens estáveis, por no máximo 900 segundos, e registrava as métricas do k6 e as contagens diretas nos bancos. Na orientada a eventos, o k6 também consultou a fila a cada segundo, por 50 s na viralização orgânica e 55 s no pico. As falhas de requisição foram mantidas nos cálculos.
 
-\estrutura\section{\esp Resultados comentados e analisados}
+\estrutura\section{\esp Resultados}
 
 A Tabela \ref{tab:resultados} consolida os resultados da bateria. O número de requisições por execução variou de cerca de 5.600 na busca de perfil da síncrona a 311 no pico de viralização da mesma composição, o que reduz a precisão dos percentis desse último grupo. A Figura \ref{fig:boxplot} mostra a distribuição das execuções individuais nos seis grupos. A Tabela \ref{tab:inferencial} reúne as comparações entre arquiteturas; o p95 do pico foi omitido por estar censurado na síncrona. Após a correção de Holm-Bonferroni, todas as diferenças permaneceram significativas ($p<0{,}001$), exceto a do p95 na viralização orgânica ($p=0{,}246$), e o teste de Mann-Whitney levou às mesmas conclusões.
 
@@ -293,7 +293,7 @@ A orientada a eventos atingiu $31{,}9 \pm 1{,}7$ req/s e p95 de $1{.}766{,}0 \pm
 
 A síncrona foi superior nos cenários sem celebridades, e as posições se inverteram no pico. A vazão efetiva foi incluída justamente para corrigir a assimetria entre os critérios de conclusão de resposta (persistência na síncrona, aceite na fila na orientada a eventos), e a inversão se mantém sob essa métrica. Como em \citeonline{cabane2024}, o desacoplamento por filas acrescentou custo em cargas sem pico. A comparação com \citeonline{kotiranta2022} é limitada, pois o estudo avaliou bancos isoladamente, e aqui fila, lotes e persistência atuam em conjunto.
 
-\estrutura\section{\esp Considerações finais}
+\estrutura\section{\esp Considerações Finais}
 
 Este trabalho comparou um \textit{backend} síncrono, com Laravel e MySQL, e outro orientado a eventos, com Hyperf/Swoole, RabbitMQ e Neo4j, sob as mesmas cargas em três cenários. Nas condições testadas, o desempenho dependeu de como cada arquitetura reage ao grau de saída de quem inicia as publicações, e não apenas das ferramentas. Com disseminação restrita, a abordagem síncrona teve desempenho igual ou superior; no pico de viralização, quando celebridades disparam compartilhamentos para milhares de seguidores, sua vazão caiu para 4,1 req/s, 11,47\% das requisições atingiram o tempo limite de 30 s, e a vazão efetiva foi de 0,88 req/s. A orientada a eventos manteve 31,9 req/s, com uma falha em 53.257 requisições, ao custo de 531,4 s de atualização do feed em segundo plano; mesmo pela vazão efetiva, sua vantagem foi de 3,4 vezes, significativa após a correção de Holm-Bonferroni.
 
