@@ -178,7 +178,7 @@
 - **URL:** [opentelemetry.io/docs/what-is-opentelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/).
 - **Data de acesso:** 30 ago. 2026.
 - **Fundamenta:** definição do OpenTelemetry como framework independente de fornecedor para sinais de observabilidade.
-- **Status:** citada no artigo.
+- **Status:** consultada; removida do artigo em 15 dez. 2026 (a instrumentação ficou desligada nas medições e não contribuiu para os resultados).
 
 ### Tzanettis et al. (2022)
 
