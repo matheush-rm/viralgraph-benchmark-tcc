@@ -53,13 +53,23 @@
 
 ### Neo4j (2026)
 
+- **Título:** *Graph database concepts*.
+- **Autor institucional:** Neo4j.
+- **Ano e tipo:** 2026; documentação oficial (Neo4j Getting Started).
+- **URL:** [neo4j.com/docs/getting-started/appendix/graphdb-concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/).
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta:** modelo de grafo de propriedades do Neo4j, em que entidades são nós e as conexões são relacionamentos dirigidos e tipados (seções 2.5 e 4.3 do artigo).
+- **Status:** citada no artigo (chave `neo4j2026`).
+
+### Neo4j — Database Transactions
+
 - **Título:** *Database Transactions*.
 - **Autor institucional:** Neo4j.
-- **Ano e tipo:** 2026; documentação oficial.
+- **Ano e tipo:** 2026; documentação oficial (Operations Manual).
 - **URL:** [neo4j.com/docs/operations-manual/current/database-internals/transaction-management](https://neo4j.com/docs/operations-manual/current/database-internals/transaction-management/).
 - **Data de acesso:** 21 set. 2026.
 - **Fundamenta:** fronteiras transacionais das operações no grafo e divisão de atualizações muito grandes.
-- **Status:** citada no artigo.
+- **Status:** consultada; deixou de ser citada em 14 dez. 2026, pois a chave `neo4j2026` passou a apontar para *Graph database concepts*, que fundamenta a afirmação feita no texto.
 
 ### MySQL (2026)
 

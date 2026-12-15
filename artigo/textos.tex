@@ -137,24 +137,26 @@ Os dados do experimento são fictícios e somam 10.020 usuários, 126.323 relaç
 
 \estrutura\subsection{\esp Implementação das composições}
 
-A composição síncrona utiliza Laravel 12 sobre PHP 8.4 e MySQL 8.0. Publicação e compartilhamento gravam o registro e as entradas de feed dos seguidores na mesma transação, e a resposta de sucesso só é devolvida após a confirmação da gravação. A composição orientada a eventos utiliza Hyperf 3.2 sobre Swoole, RabbitMQ 4.1 e Neo4j 5.26: a aplicação coloca a solicitação em um serviço de mensageria e responde assim que esse serviço a aceita, sem esperar pela gravação; em seguida, um processador de tarefas consome as mensagens, agrupa até 50 por lote e grava cada lote em uma única transação. Nas duas composições, duas instâncias da aplicação ficam atrás de um servidor Nginx, que distribui as requisições. O Quadro \ref{qua:recursos} resume o orçamento de recursos, idêntico no total.
+A composição síncrona utiliza Laravel 12 sobre PHP 8.4 e MySQL 8.0. Publicação e compartilhamento gravam o registro e as entradas de feed dos seguidores na mesma transação, e a resposta de sucesso só é devolvida após a confirmação da gravação. A composição orientada a eventos utiliza Hyperf 3.2 sobre Swoole, RabbitMQ 4.1 e Neo4j 5.26: a aplicação coloca a solicitação em um serviço de mensageria e responde assim que esse serviço a aceita, sem esperar pela gravação; em seguida, um processador de tarefas consome as mensagens, agrupa até 50 por lote e grava cada lote em uma única transação. Nas duas composições, duas instâncias da aplicação ficam atrás de um servidor Nginx, que distribui as requisições. A Tabela \ref{tab:recursos} resume o orçamento de recursos, idêntico no total.
 
-\begin{quadro}[htbp]
+\begin{table}[htbp]
     \centering
-    \caption{Orçamento de recursos por contêiner (CPU / memória)}
-    \label{qua:recursos}
-    \begin{tabular}{|C{3.6cm}|C{4.6cm}|C{4.6cm}|}
+    \caption{Orçamento de recursos por grupo de componentes (limite de CPU, em vCPUs / limite de memória)}
+    \vspace{-0.3cm}
+    \label{tab:recursos}
+    {\renewcommand{\arraystretch}{1.2}%
+    \begin{tabular}{l|c|c}
     \hline
-    \textbf{Componente} & \textbf{Síncrona} & \textbf{Orientada a eventos} \\ \hline
-    Nginx + 2 APIs & 0,50 / 704 MiB & 0,50 / 704 MiB \\ \hline
-    Processador de tarefas + RabbitMQ & -- & 0,50 / 896 MiB \\ \hline
-    Banco de dados & MySQL: 1,00 / 2.296 MiB & Neo4j: 0,50 / 1.400 MiB \\ \hline
+    \textbf{Grupo de componentes} & \textbf{Síncrona} & \textbf{Orientada a eventos} \\ \hline
+    Nginx + 2 instâncias da aplicação & 0,50 / 704 MiB & 0,50 / 704 MiB \\
+    Processador de tarefas + RabbitMQ & -- & 0,50 / 896 MiB \\
+    Banco de dados (MySQL ou Neo4j) & 1,00 / 2.296 MiB & 0,50 / 1.400 MiB \\
     \textbf{Total} & \textbf{1,50 / 3.000 MiB} & \textbf{1,50 / 3.000 MiB} \\ \hline
-    \end{tabular}
+    \end{tabular}}
     \vspace{.1cm}
     \small
-    {\footnotesize\\ \textbf{Fonte: Elaborado pelos autores}}
-\end{quadro}
+    {\footnotesize\\ \textbf{Fonte: Elaborada pelos autores}}
+\end{table}
 
 \estrutura\subsection{\esp Geração de carga e procedimento experimental}
 
@@ -190,21 +192,24 @@ Esta seção apresenta os resultados da bateria executada na Azure. Foram analis
 	\vspace{-0.3cm}
 	\label{tab:resultados}
 	\footnotesize
-	\setlength{\tabcolsep}{3pt}
-	\begin{tabular}{l|c|c|c|c|c|c|c}
+	\setlength{\tabcolsep}{4pt}
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{l|c|c|c|c|c|c}
 	\hline
-	\textbf{Cenário} & \textbf{Arq.} & \textbf{Rodadas} & \shortstack{\textbf{Vazão}\\\textbf{(req/s)}} & \shortstack{\textbf{Tempo p95}\\\textbf{(ms)}} & \shortstack{\textbf{Falhas}\\\textbf{(\%)}} & \shortstack{\textbf{Pico da}\\\textbf{fila}} & \shortstack{\textbf{Drenagem}\\\textbf{(s)}} \\
+	\textbf{Cenário} & \textbf{Arq.} & \textbf{Vazão} & \textbf{Tempo p95} & \textbf{Falhas} & \textbf{Pico da fila} & \textbf{Drenagem} \\
+	 & & \textbf{(req/s)} & \textbf{(ms)} & \textbf{(\%)} & \textbf{(mensagens)} & \textbf{(s)} \\
 	\hline
-	Busca de perfil & Sínc. & 30 & $140{,}7 \pm 5{,}3$ & $792{,}6 \pm 112{,}1$ & $0{,}0 \pm 0{,}0$ & n.a. & n.a. \\
-	                      & Ev.   & 30 & $127{,}5 \pm 4{,}1$ & $1{.}412{,}9 \pm 65{,}1$ & $0{,}0 \pm 0{,}0$ & n.a. & n.a. \\
-	Viralização orgânica & Sínc. & 30 & $48{,}1 \pm 1{,}6$ & $1{.}648{,}8 \pm 92{,}8$ & $0{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $11{,}6 \pm 1{,}5$ \\
-	                      & Ev.   & 30 & $38{,}7 \pm 3{,}1$ & $1{.}698{,}0 \pm 209{,}5$ & $0{,}0 \pm 0{,}0$ & $574{,}6 \pm 52{,}1$ & $33{,}6 \pm 3{,}5$ \\
-	Pico de viralização  & Sínc. & 30 & $4{,}1 \pm 0{,}3$ & $29{.}999{,}9 \pm 0{,}5$ & $11{,}5 \pm 1{,}4$ & $0{,}0 \pm 0{,}0$ & $243{,}5 \pm 39{,}1$ \\
-	                      & Ev.   & 30 & $32{,}5 \pm 1{,}7$ & $1{.}766{,}0 \pm 210{,}5$ & $0{,}0 \pm 0{,}0$ & $760{,}5 \pm 47{,}3$ & $531{,}4 \pm 43{,}8$ \\
+	Busca de perfil & Sínc. & $140{,}7 \pm 5{,}3$ & $792{,}6 \pm 112{,}1$ & $0{,}0 \pm 0{,}0$ & n.a. & n.a. \\
+	                      & Ev.   & $127{,}5 \pm 4{,}1$ & $1{.}412{,}9 \pm 65{,}1$ & $0{,}0 \pm 0{,}0$ & n.a. & n.a. \\
+	Viralização orgânica & Sínc. & $48{,}1 \pm 1{,}6$ & $1{.}648{,}8 \pm 92{,}8$ & $0{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $11{,}6 \pm 1{,}5$ \\
+	                      & Ev.   & $38{,}7 \pm 3{,}1$ & $1{.}698{,}0 \pm 209{,}5$ & $0{,}0 \pm 0{,}0$ & $574{,}6 \pm 52{,}1$ & $33{,}6 \pm 3{,}5$ \\
+	Pico de viralização  & Sínc. & $4{,}1 \pm 0{,}3$ & $29{.}999{,}9 \pm 0{,}5$ & $11{,}5 \pm 1{,}4$ & $0{,}0 \pm 0{,}0$ & $243{,}5 \pm 39{,}1$ \\
+	                      & Ev.   & $32{,}5 \pm 1{,}7$ & $1{.}766{,}0 \pm 210{,}5$ & $0{,}0 \pm 0{,}0$ & $760{,}5 \pm 47{,}3$ & $531{,}4 \pm 43{,}8$ \\
 	\hline
 	\end{tabular}
 	\vspace{.1cm}
 	{\footnotesize\\ \textbf{Fonte: Elaborada pelos autores a partir das métricas do k6 e das contagens diretas nos bancos de dados.}}
+	{\footnotesize\\ Nota: Sínc. = composição síncrona; Ev. = composição orientada a eventos; n.a. = não se aplica.}
 \end{table}
 
 A Tabela \ref{tab:inferencial} complementa a descrição com as comparações entre arquiteturas. Nela, valores positivos indicam média maior na composição orientada a eventos, pois a diferença foi calculada como eventos menos síncrona. Os intervalos e os testes referem-se apenas a vazão e p95; as falhas, a fila e a drenagem mantêm o tratamento descritivo definido na metodologia.
@@ -214,22 +219,24 @@ A Tabela \ref{tab:inferencial} complementa a descrição com as comparações en
 	\caption{Comparações inferenciais entre arquiteturas (eventos $-$ síncrona; $n=30$ por grupo)}
 	\vspace{-0.3cm}
 	\label{tab:inferencial}
-	\scriptsize
-	\setlength{\tabcolsep}{3pt}
-	\begin{tabular}{l|c|c|c}
+	\footnotesize
+	\setlength{\tabcolsep}{3.5pt}
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{p{1.9cm}|l|r|c|r|c|r}
 	\hline
-	\textbf{Cenário e métrica} & \shortstack{\textbf{Diferença e}\\\textbf{IC de 95\%}} & \shortstack{\textbf{Teste de Welch}\\\textbf{$t$(gl); $p$}} & \textbf{$d$ de Cohen} \\
+	\textbf{Cenário} & \textbf{Métrica} & \textbf{Diferença} & \textbf{IC de 95\%} & \textbf{$t$ (gl)} & \textbf{$p$} & \textbf{$d$} \\
 	\hline
-	\shortstack[l]{Busca de perfil\\Vazão (req/s)} & \shortstack{$-13{,}18$\\$[-15{,}63; -10{,}73]$} & $-10{,}78(55{,}0); <0{,}001$ & $-2{,}78$ \\
-	\shortstack[l]{Busca de perfil\\p95 (ms)} & \shortstack{$+620{,}33$\\$[572{,}70; 667{,}97]$} & $26{,}20(46{,}5); <0{,}001$ & $6{,}77$ \\
-	\shortstack[l]{Viralização orgânica\\Vazão (req/s)} & \shortstack{$-9{,}40$\\$[-10{,}68; -8{,}13]$} & $-14{,}88(44{,}2); <0{,}001$ & $-3{,}84$ \\
-	\shortstack[l]{Viralização orgânica\\p95 (ms)} & \shortstack{$+49{,}25$\\$[-35{,}33; 133{,}83]$} & $1{,}18(40{,}0); 0{,}246$ & $0{,}30$ \\
-	\shortstack[l]{Pico de viralização\\Vazão (req/s)} & \shortstack{$+28{,}44$\\$[27{,}80; 29{,}08]$} & $90{,}48(30{,}6); <0{,}001$ & $23{,}36$ \\
-	\shortstack[l]{Pico de viralização\\p95 (ms)} & \shortstack{$-28{.}233{,}93$\\$[-28{.}312{,}54; -28{.}155{,}31]$} & $-734{,}54(29{,}0); <0{,}001$ & $-189{,}66$ \\
+	\multirow{2}{1.9cm}{\raggedright Busca de perfil} & Vazão (req/s) & $-13{,}18$ & $[-15{,}63; -10{,}73]$ & $-10{,}78\ (55{,}0)$ & $<0{,}001$ & $-2{,}78$ \\
+	 & p95 (ms) & $+620{,}33$ & $[572{,}70; 667{,}97]$ & $26{,}20\ (46{,}5)$ & $<0{,}001$ & $6{,}77$ \\
+	\multirow{2}{1.9cm}{\raggedright Viralização orgânica} & Vazão (req/s) & $-9{,}40$ & $[-10{,}68; -8{,}13]$ & $-14{,}88\ (44{,}2)$ & $<0{,}001$ & $-3{,}84$ \\
+	 & p95 (ms) & $+49{,}25$ & $[-35{,}33; 133{,}83]$ & $1{,}18\ (40{,}0)$ & $0{,}246$ & $0{,}30$ \\
+	\multirow{2}{1.9cm}{\raggedright Pico de viralização} & Vazão (req/s) & $+28{,}44$ & $[27{,}80; 29{,}08]$ & $90{,}48\ (30{,}6)$ & $<0{,}001$ & $23{,}36$ \\
+	 & p95 (ms) & $-28{.}233{,}93$ & $[-28{.}312{,}54; -28{.}155{,}31]$ & $-734{,}54\ (29{,}0)$ & $<0{,}001$ & $-189{,}66$ \\
 	\hline
 	\end{tabular}
 	\vspace{.1cm}
 	{\footnotesize\\ \textbf{Fonte: Elaborada pelos autores a partir das 180 execuções válidas.}}
+	{\footnotesize\\ Nota: IC = intervalo de confiança; $t$ (gl) = estatística do teste $t$ de Welch e graus de liberdade; $d$ = $d$ de Cohen.}
 \end{table}
 
 \estrutura\subsection{\esp Busca de perfil}
