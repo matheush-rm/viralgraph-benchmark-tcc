@@ -1,0 +1,76 @@
+Execuções encontradas: 181 (válidas 180; descartadas 1: ['baseline-sync-smoke-20261212T201438Z'])
+
+== Tabela 2: média ± dp (n por grupo) ==
+baseline   sync  n=30 reqs=5627.87±210.46 vazao=140.67±5.26 vazao_ef=140.67±5.26 p50=455.25±59.52 p95=792.59±112.15 p99=856.70±121.29 fail_pct=0.00±0.00 pico=n.a. drain=0.00±0.00 dur=40.01±0.01 rate_k6=140.67±5.26 fail_pct_k6=0.00±0.00 http_all=5627.87±210.46 vazao_nominal=140.70±5.26 censurados95=0 censurados99=0
+baseline   async n=30 reqs=5107.50±165.59 vazao=127.49±4.14 vazao_ef=127.49±4.14 p50=398.51±4.83 p95=1412.92±65.08 p99=1732.05±82.88 fail_pct=0.00±0.00 pico=n.a. drain=0.00±0.00 dur=40.06±0.04 rate_k6=127.49±4.14 fail_pct_k6=0.00±0.00 http_all=5107.50±165.59 vazao_nominal=127.69±4.14 censurados95=0 censurados99=0
+organic    sync  n=30 reqs=1975.63±60.09 vazao=48.09±1.62 vazao_ef=37.52±1.92 p50=500.89±31.29 p95=1648.76±92.85 p99=2382.37±181.52 fail_pct=0.01±0.02 pico=0.00±0.00 drain=11.63±1.54 dur=41.09±0.27 rate_k6=48.09±1.62 fail_pct_k6=0.01±0.02 http_all=1975.63±60.09 vazao_nominal=49.39±1.50 censurados95=0 censurados99=0
+organic    async n=30 reqs=1919.43±155.19 vazao=37.95±3.06 vazao_ef=22.79±1.59 p50=500.81±46.84 p95=1698.02±209.55 p99=2255.21±301.09 fail_pct=0.00±0.00 pico=574.57±52.15 drain=33.63±3.52 dur=50.58±0.28 rate_k6=38.68±3.06 fail_pct_k6=0.00±0.00 http_all=1956.73±154.88 vazao_nominal=47.99±3.88 censurados95=0 censurados99=0
+viral_peak sync  n=30 reqs=311.50±7.30 vazao=4.08±0.28 vazao_ef=0.88±0.15 p50=26.67±2.27 p95=29999.89±0.47 p99=30000.86±0.12 fail_pct=11.48±1.43 pico=0.00±0.00 drain=243.47±39.10 dur=76.64±4.91 rate_k6=4.08±0.28 fail_pct_k6=11.48±1.43 http_all=311.50±7.30 vazao_nominal=5.66±0.13 censurados95=30 censurados99=30
+viral_peak async n=30 reqs=1775.23±89.83 vazao=31.88±1.68 vazao_ef=3.03±0.18 p50=440.01±58.72 p95=1765.96±210.54 p99=2512.19±286.53 fail_pct=0.00±0.01 pico=760.53±47.29 drain=531.43±43.82 dur=55.69±0.33 rate_k6=32.52±1.70 fail_pct_k6=0.00±0.01 http_all=1810.83±90.63 vazao_nominal=32.28±1.63 censurados95=0 censurados99=0
+
+== Shapiro-Wilk por grupo (W; p) ==
+  p95/baseline/async           W=0.916 p=0.0209  <0,05
+  p95/baseline/sync            W=0.882 p=0.0032  <0,05
+  p95/organic/async            W=0.975 p=0.6691
+  p95/organic/sync             W=0.991 p=0.9941
+  p95/viral_peak/async         W=0.908 p=0.0136  <0,05
+  vazao/baseline/async         W=0.984 p=0.9160
+  vazao/baseline/sync          W=0.969 p=0.5243
+  vazao/organic/async          W=0.987 p=0.9624
+  vazao/organic/sync           W=0.987 p=0.9672
+  vazao/viral_peak/async       W=0.971 p=0.5568
+  vazao/viral_peak/sync        W=0.886 p=0.0038  <0,05
+  vazao_ef/organic/async       W=0.971 p=0.5580
+  vazao_ef/organic/sync        W=0.942 p=0.1060
+  vazao_ef/viral_peak/async    W=0.970 p=0.5292
+  vazao_ef/viral_peak/sync     W=0.743 p=0.0000  <0,05
+
+[viral_peak] p95 excluído do modelo contínuo: execuções censuradas (sync 30/30, async 0/30)
+
+== Tabela 3: eventos - síncrona ==
+  baseline   vazao    dif=-13.180 IC=[-15.631; -10.729] t=-10.78 gl=55.0 p=3.6e-15 p_holm=7.21e-15 d=-2.78 MW U=22 p=2.61e-10
+  baseline   p95      dif=+620.325 IC=[572.687; 667.963] t=26.20 gl=46.5 p=1.64e-29 p_holm=6.56e-29 d=6.77 MW U=900 p=3.02e-11
+  organic    vazao    dif=-10.140 IC=[-11.414; -8.865] t=-16.03 gl=44.1 p=5.07e-20 p_holm=1.52e-19 d=-4.14 MW U=0 p=3.02e-11
+  organic    p95      dif=+49.251 IC=[-35.325; 133.827] t=1.18 gl=40.0 p=0.246 p_holm=0.246 d=0.30 MW U=535 p=0.212
+  organic    vazao_ef dif=-14.724 IC=[-15.638; -13.810] t=-32.28 gl=56.0 p=6.78e-38 p_holm=3.39e-37 d=-8.34 MW U=0 p=3.02e-11
+  viral_peak vazao    dif=+27.799 IC=[27.163; 28.435] t=89.20 gl=30.6 p=1.57e-38 p_holm=9.44e-38 d=23.03 MW U=900 p=3.02e-11
+  viral_peak vazao_ef dif=+2.154 IC=[2.069; 2.239] t=50.54 gl=56.6 p=8.8e-49 p_holm=6.16e-48 d=13.05 MW U=900 p=3.02e-11
+  viral_peak falhas   dif(p_ev-p_sinc)=-11.469 pp IC=[-12.132; -10.839] Fisher p=0 p_holm=0 OR=6900.81373 qui2(Yates)=6201.2 p=0
+
+== Proporção agregada de falhas (Wilson, IC 95%) ==
+  baseline/sync        0/168836 = 0.0000% IC=[0.0000; 0.0023]
+  baseline/async       0/153225 = 0.0000% IC=[0.0000; 0.0025]
+  organic/sync         4/59269 = 0.0067% IC=[0.0026; 0.0174]
+  organic/async        0/57583 = 0.0000% IC=[0.0000; 0.0067]
+  viral_peak/sync      1072/9345 = 11.4714% IC=[10.8410; 12.1334]
+  viral_peak/async     1/53257 = 0.0019% IC=[0.0003; 0.0106]
+  sensibilidade (IC t sobre 30 proporções por execução): sync: 11.479% [10.944; 12.013]; async: 0.002% [-0.002; 0.006]
+
+== Reprodução da Tabela 3 da v1.12 (vazão = http_reqs.rate global) ==
+  baseline   rate_k6  dif=-13.18 IC=[-15.63; -10.73] t=-10.78 gl=55.0 p=3.6e-15 d=-2.78
+  baseline   p95      dif=+620.33 IC=[572.69; 667.96] t=26.20 gl=46.5 p=1.64e-29 d=6.77
+  organic    rate_k6  dif=-9.40 IC=[-10.68; -8.13] t=-14.88 gl=44.2 p=8.03e-19 d=-3.84
+  organic    p95      dif=+49.25 IC=[-35.32; 133.83] t=1.18 gl=40.0 p=0.246 d=0.30
+  viral_peak rate_k6  dif=+28.44 IC=[27.80; 29.08] t=90.48 gl=30.6 p=1.08e-38 d=23.36
+  viral_peak p95      dif=-28233.93 IC=[-28312.54; -28155.31] t=-734.52 gl=29.0 p=1.81e-63 d=-189.65
+
+== Vazão sobre a duração nominal das stages (limite superior; sem encerramento gracioso) ==
+  baseline   sync  140.70±5.26 req/s (duração k6 medida 40.0±0.0 s; nominal 40 s)
+  baseline   async 127.69±4.14 req/s (duração k6 medida 40.1±0.0 s; nominal 40 s)
+  organic    sync  49.39±1.50 req/s (duração k6 medida 41.1±0.3 s; nominal 40 s)
+  organic    async 47.99±3.88 req/s (duração k6 medida 50.6±0.3 s; nominal 40 s)
+  viral_peak sync  5.66±0.13 req/s (duração k6 medida 76.6±4.9 s; nominal 55 s)
+  viral_peak async 32.28±1.63 req/s (duração k6 medida 55.7±0.3 s; nominal 55 s)
+  orgânica, Welch sobre duração nominal: dif=-1.41 IC=[-2.94; 0.13] p=0.0722
+
+== Persistência após o fim da carga (média ± dp por execução) ==
+  organic    sync  feed_apos=0.0±0.0 excesso_posts=0.0±0.0 excesso_shares=0.0±0.0
+  organic    async feed_apos=89.7±3.8 excesso_posts=0.0±0.0 excesso_shares=-8.7±3.7
+  viral_peak sync  feed_apos=77.2±3.9 excesso_posts=8.0±2.4 excesso_shares=15.1±3.5
+  viral_peak async feed_apos=100.0±0.1 excesso_posts=0.0±0.0 excesso_shares=-9.9±2.5
+
+== Razão entre variâncias (maior/menor) ==
+  vazao/baseline=1.6; vazao/organic=3.5; vazao/viral_peak=36.6; vazao_ef/organic=1.5; vazao_ef/viral_peak=1.4; p95/baseline=3.0; p95/organic=5.1
+
+Figura: /home/gabigol/viralgraph-benchmark-tcc/artigo/figuras/boxplot-dados.tex
+JSON: /home/gabigol/viralgraph-benchmark-tcc/code/k6/azure-smoke30/analise-estatistica.json

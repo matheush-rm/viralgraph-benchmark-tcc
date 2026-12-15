@@ -488,3 +488,64 @@
 - **Data de acesso:** 11 dez. 2026.
 - **Fundamenta:** Neo4j com menor tempo de carga e de consulta e menor uso de CPU e memória entre os quatro bancos avaliados (Seções 3 e 6.4).
 - **Status:** citada no artigo.
+
+### Pröllochs e Feuerriegel (2023)
+
+- **Título:** *Mechanisms of True and False Rumor Sharing in Social Media: Collective Intelligence or Herd Behavior?*.
+- **Autores:** Nicolas Pröllochs; Stefan Feuerriegel.
+- **Ano e publicação:** 2023; artigo científico em *Proceedings of the ACM on Human-Computer Interaction*, v. 7, p. 1-38.
+- **DOI:** [10.1145/3610078](https://doi.org/10.1145/3610078). Metadados conferidos no Crossref; 30 citações registradas no Crossref.
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta (proposta):** efeito manada em cascatas reais; análise de 126.301 cascatas do Twitter, com espalhamento de rumores falsos associado a comportamento de manada em maior profundidade de cascata (Seção 2.2).
+- **Status:** consultada (resumo e metadados); sugerida para a Seção 2.2, ainda não citada.
+
+### Zhou et al. (2021)
+
+- **Título:** *A Survey of Information Cascade Analysis: Models, Predictions, and Recent Advances*.
+- **Autores:** Fan Zhou; Xovee Xu; Goce Trajcevski; Kunpeng Zhang.
+- **Ano e publicação:** 2021; artigo de revisão em *ACM Computing Surveys*, v. 54, p. 1-36.
+- **DOI:** [10.1145/3433000](https://doi.org/10.1145/3433000). Metadados conferidos no Crossref; 231 citações registradas no Crossref.
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta (proposta):** modelos e predição de popularidade de cascatas de informação, base para o conceito de viralização (Seção 2.2).
+- **Status:** consultada (metadados e título); sugerida para a Seção 2.2, ainda não citada. Conteúdo além do resumo não verificado.
+
+### Kleppmann e Riccomini (2026)
+
+- **Título:** *Designing Data-Intensive Applications*. 2. ed.
+- **Autores:** Martin Kleppmann; Chris Riccomini.
+- **Ano e publicação:** 2026; livro, O'Reilly Media (fev. 2026), 672 p.
+- **ISBN:** 9781098119065 (impresso); 9781098119027 (digital).
+- **URL:** <https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/>.
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta (proposta):** replicação, consistência, filas e processamento assíncrono em sistemas distribuídos (Seção 2.3).
+- **Status:** consultada (página do editor e sumário); sugerida para a Seção 2.3, ainda não citada. Capítulos e páginas a conferir antes de citar.
+
+### Bação e Guerreiro (2026)
+
+- **Título:** *Consistency challenges in event-driven microservices: a literature review on data, process, and system evolution*.
+- **Autores:** Joaquim Luz Bação; Sérgio Guerreiro.
+- **Ano e publicação:** 2026; artigo científico (revisão de literatura) em *Computing* (Springer), v. 108, art. 110.
+- **DOI:** [10.1007/s00607-026-01701-5](https://doi.org/10.1007/s00607-026-01701-5). Acesso aberto.
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta (proposta):** arquiteturas orientadas a eventos dependem de propagação confiável de eventos e convergência eventual em vez de garantias ACID estritas; consistência como desafio central (Seção 2.3).
+- **Status:** consultada (texto integral); sugerida para a Seção 2.3, ainda não citada.
+
+### Usman et al. (2022)
+
+- **Título:** *A Survey on Observability of Distributed Edge & Container-Based Microservices*.
+- **Autores:** Muhammad Usman; Simone Ferlin; Anna Brunstrom; Javid Taheri.
+- **Ano e publicação:** 2022; artigo de revisão em *IEEE Access*, v. 10, p. 86904-86919.
+- **DOI:** [10.1109/ACCESS.2022.3193102](https://doi.org/10.1109/ACCESS.2022.3193102). Metadados conferidos no Crossref; 139 citações registradas no Crossref.
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta (proposta):** observabilidade de microsserviços em contêineres por métricas, logs e rastreamento de desempenho de ponta a ponta (Seção 2.6).
+- **Status:** consultada (resumo e metadados); sugerida para a Seção 2.6, ainda não citada.
+
+### Kosińska et al. (2023)
+
+- **Título:** *Toward the Observability of Cloud-Native Applications: The Overview of the State-of-the-Art*.
+- **Autores:** Joanna Kosińska; Bartosz Baliś; Marek Konieczny; Maciej Malawski; Sławomir Zieliński.
+- **Ano e publicação:** 2023; mapeamento sistemático em *IEEE Access*, v. 11, p. 73036-73052.
+- **DOI:** [10.1109/ACCESS.2023.3281860](https://doi.org/10.1109/ACCESS.2023.3281860). Metadados conferidos no Crossref; 72 citações registradas no Crossref.
+- **Data de acesso:** 14 dez. 2026.
+- **Fundamenta (proposta):** estado da arte da observabilidade em aplicações nativas de nuvem; 56 estudos de 2018 a 2022 (Seção 2.6).
+- **Status:** consultada (resumo e metadados); sugerida para a Seção 2.6, ainda não citada.
