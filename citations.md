@@ -477,7 +477,7 @@
 - **DOI:** [10.3390/telecom4020018](https://doi.org/10.3390/telecom4020018).
 - **Data de acesso:** 11 dez. 2026.
 - **Fundamenta:** comparação entre RabbitMQ, Kafka, Redis e ActiveMQ Artemis; Kafka com maior vazão, RabbitMQ em segundo, Redis com menor latência (Seção 3).
-- **Status:** citada no artigo.
+- **Status:** consultada; removida do artigo em 14 dez. 2026.
 
 ### Monteiro, Sá e Bernardino (2023)
 
@@ -487,7 +487,7 @@
 - **DOI:** [10.3390/app13095770](https://doi.org/10.3390/app13095770).
 - **Data de acesso:** 11 dez. 2026.
 - **Fundamenta:** Neo4j com menor tempo de carga e de consulta e menor uso de CPU e memória entre os quatro bancos avaliados (Seções 3 e 6.4).
-- **Status:** citada no artigo.
+- **Status:** consultada; removida do artigo em 14 dez. 2026.
 
 ### Pröllochs e Feuerriegel (2023)
 
